@@ -1,0 +1,62 @@
+#!/bin/sh
+# Build wgpu-native from source for this host and pack it as a native
+# archive: native/wgpu-native-<version>-<target>.tgz, and
+# native/wgpu-native.nabion naming every archive found there.
+# Usage: tools/native.sh [work dir]
+#
+# The archive holds lib/ (the shared library; its install name or soname
+# is the file the executable loads), LICENSE.MIT, LICENSE.APACHE,
+# LICENSE.webgpu-headers and THIRD-PARTY-NOTICES.
+set -eu
+
+cd "$(dirname "$0")/.."
+root=$PWD
+tag=v29.0.1.1
+version=29.0.1
+work=${1:-$root/target/native}
+mkdir -p "$work" native
+
+case $(uname -s)-$(uname -m) in
+Darwin-arm64) target=aarch64-apple-darwin; lib=libwgpu_native.dylib ;;
+Linux-x86_64) target=x86_64-unknown-linux-gnu; lib=libwgpu_native.so ;;
+Linux-aarch64) target=aarch64-unknown-linux-gnu; lib=libwgpu_native.so ;;
+*) echo "native.sh: unsupported host $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+esac
+
+src=$work/wgpu-native-$tag
+if [ ! -d "$src" ]; then
+	git clone -q --depth 1 --recurse-submodules --shallow-submodules -b "$tag" \
+		https://github.com/gfx-rs/wgpu-native "$src"
+fi
+# A Linux executable finds the library beside it by its soname.
+case $target in
+*-linux-*) export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-soname,$lib" ;;
+esac
+CARGO_TARGET_DIR=$work/target-$target cargo build --release --locked --manifest-path "$src/Cargo.toml"
+
+stage=$work/stage-$target
+rm -rf "$stage"
+mkdir -p "$stage/lib"
+cp "$work/target-$target/release/$lib" "$stage/lib/"
+case $target in
+*-apple-darwin) install_name_tool -id "@rpath/$lib" "$stage/lib/$lib" ;;
+esac
+cp "$src/LICENSE.MIT" "$src/LICENSE.APACHE" "$stage/"
+cp "$src/ffi/webgpu-headers/LICENSE" "$stage/LICENSE.webgpu-headers"
+python3 tools/notices.py "$src" "$target" "$stage/THIRD-PARTY-NOTICES"
+
+tgz=wgpu-native-$version-$target.tgz
+(cd "$stage" && tar czf "$root/native/$tgz" LICENSE.MIT LICENSE.APACHE LICENSE.webgpu-headers THIRD-PARTY-NOTICES lib)
+sum=$(shasum -a 256 "native/$tgz" | cut -d' ' -f1)
+printf '%s %s lib/%s\n' "$target" "$sum" "$lib" >"native/$target.sum"
+
+{
+	printf 'Native {\n    name: "wgpu-native",\n    version: "%s",\n    deps: {},\n    targets: {\n' "$version"
+	for f in native/*.sum; do
+		read -r t s r <"$f"
+		printf '        "%s": Artifact { url: "wgpu-native-%s-%s.tgz", sha256: "%s", links: { "wgpu_native": "dylib" }, runtime: ["%s"] },\n' \
+			"$t" "$version" "$t" "$s" "$r"
+	done
+	printf '    },\n    yanked: false,\n}\n'
+} >native/wgpu-native.nabion
+echo "native/wgpu-native.nabion sha256 $(shasum -a 256 native/wgpu-native.nabion | cut -d' ' -f1)"

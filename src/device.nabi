@@ -1,0 +1,167 @@
+//! The device and what it makes: queues, buffers, shader modules, bind
+//! groups.
+
+use bare::gc;
+use bare::mem::size_of;
+use bare::ptr::{CPtr, addr_of};
+use pkg::pipeline::BindGroupLayout;
+use pkg::sys;
+use pkg::text::{none_view, view};
+
+pub const BUFFER_VERTEX: u64 = sys::WGPUBufferUsage_Vertex;
+pub const BUFFER_INDEX: u64 = sys::WGPUBufferUsage_Index;
+pub const BUFFER_UNIFORM: u64 = sys::WGPUBufferUsage_Uniform;
+pub const BUFFER_COPY_DST: u64 = sys::WGPUBufferUsage_CopyDst;
+
+/// A logical GPU: makes every resource.
+pub struct Device {
+    raw: sys::WGPUDevice;
+}
+
+impl !Send for Device {}
+impl !Sync for Device {}
+
+impl Device {
+    pub(pkg) fn from_raw(raw: sys::WGPUDevice) -> Device { Device { raw } }
+
+    pub fn raw(self) -> sys::WGPUDevice { self.raw }
+
+    pub fn queue(self) -> Queue { Queue { raw: unsafe { sys::wgpuDeviceGetQueue(self.raw) } } }
+
+    /// Finish the GPU work submitted so far that is done, and run its
+    /// callbacks; `wait` blocks until all of it is (wgpu-native).
+    pub fn poll(self, wait: bool) -> bool {
+        unsafe { pkg::wgpu::wgpuDevicePoll(self.raw, if wait { 1 } else { 0 }, CPtr::null()) } != 0
+    }
+
+    /// A `size`-byte buffer for `usage` (`BUFFER_*` or-ed).
+    pub fn create_buffer(self, label: str, size: u64, usage: u64) -> Buffer {
+        let desc = sys::WGPUBufferDescriptor { nextInChain: CPtr::null(), label: view(label), usage, size, mappedAtCreation: 0 };
+        Buffer { raw: unsafe { sys::wgpuDeviceCreateBuffer(self.raw, CPtr::from_ptr(addr_of(desc))) }, size }
+    }
+
+    /// A shader module from WGSL source. Compile errors are reported as
+    /// uncaptured errors.
+    pub fn create_shader_module(self, label: str, wgsl: str) -> ShaderModule {
+        let src = sys::WGPUShaderSourceWGSL {
+            chain: sys::WGPUChainedStruct { next: CPtr::null(), sType: sys::WGPUSType_ShaderSourceWGSL },
+            code: view(wgsl),
+        };
+        let desc = sys::WGPUShaderModuleDescriptor { nextInChain: CPtr::from_ptr(addr_of(src)).cast(), label: view(label) };
+        ShaderModule { raw: unsafe { sys::wgpuDeviceCreateShaderModule(self.raw, CPtr::from_ptr(addr_of(desc))) } }
+    }
+
+    /// A bind group of whole buffers: `buffers[i]` at binding `i` of
+    /// `layout`.
+    pub fn create_bind_group(self, ref layout: BindGroupLayout, buffers: List<sys::WGPUBuffer>) -> BindGroup {
+        let entries: List<sys::WGPUBindGroupEntry> = List::with_capacity(buffers.len());
+        for (i, b) in buffers.enumerate() {
+            entries.push(sys::WGPUBindGroupEntry {
+                nextInChain: CPtr::null(),
+                binding: i as u32,
+                buffer: b,
+                offset: 0,
+                size: sys::WGPU_WHOLE_SIZE,
+                sampler: CPtr::null(),
+                textureView: CPtr::null(),
+            });
+        }
+        let pinned = gc::pin(entries);
+        let desc = sys::WGPUBindGroupDescriptor {
+            nextInChain: CPtr::null(),
+            label: none_view(),
+            layout: layout.raw(),
+            entryCount: entries.len(),
+            entries: CPtr::from_ptr(pinned.as_data_ptr()),
+        };
+        BindGroup { raw: unsafe { sys::wgpuDeviceCreateBindGroup(self.raw, CPtr::from_ptr(addr_of(desc))) } }
+    }
+
+    pub fn create_command_encoder(self) -> pkg::command::CommandEncoder {
+        pkg::command::CommandEncoder::from_raw(unsafe { sys::wgpuDeviceCreateCommandEncoder(self.raw, CPtr::null()) })
+    }
+}
+
+impl Drop for Device {
+    fn drop(ref self) { unsafe { sys::wgpuDeviceRelease(self.raw) } }
+}
+
+/// Where command buffers and buffer writes are submitted.
+pub struct Queue {
+    raw: sys::WGPUQueue;
+}
+
+impl !Send for Queue {}
+impl !Sync for Queue {}
+
+impl Queue {
+    pub fn raw(self) -> sys::WGPUQueue { self.raw }
+
+    /// Copy `data` into `buffer` at byte `offset`, before the next
+    /// submitted commands run.
+    pub fn write_buffer<T>(self, ref buffer: Buffer, offset: u64, data: List<T>) {
+        let pinned = gc::pin(data);
+        let p: CPtr<T> = CPtr::from_ptr(pinned.as_data_ptr());
+        unsafe { sys::wgpuQueueWriteBuffer(self.raw, buffer.raw(), offset, p.cast(), data.len() * size_of::<T>()) };
+    }
+
+    /// Run `commands` on the GPU.
+    pub fn submit(self, commands: pkg::command::CommandBuffer) {
+        let raw = commands.raw();
+        unsafe { sys::wgpuQueueSubmit(self.raw, 1, CPtr::from_ptr(addr_of(raw))) };
+    }
+}
+
+impl Drop for Queue {
+    fn drop(ref self) { unsafe { sys::wgpuQueueRelease(self.raw) } }
+}
+
+/// GPU memory.
+pub struct Buffer {
+    raw: sys::WGPUBuffer;
+    size: u64;
+}
+
+impl !Send for Buffer {}
+impl !Sync for Buffer {}
+
+impl Buffer {
+    pub fn raw(self) -> sys::WGPUBuffer { self.raw }
+    pub fn size(self) -> u64 { self.size }
+}
+
+impl Drop for Buffer {
+    fn drop(ref self) { unsafe { sys::wgpuBufferRelease(self.raw) } }
+}
+
+/// Compiled shader code.
+pub struct ShaderModule {
+    raw: sys::WGPUShaderModule;
+}
+
+impl !Send for ShaderModule {}
+impl !Sync for ShaderModule {}
+
+impl ShaderModule {
+    pub fn raw(self) -> sys::WGPUShaderModule { self.raw }
+}
+
+impl Drop for ShaderModule {
+    fn drop(ref self) { unsafe { sys::wgpuShaderModuleRelease(self.raw) } }
+}
+
+/// Resources bound together for shaders.
+pub struct BindGroup {
+    raw: sys::WGPUBindGroup;
+}
+
+impl !Send for BindGroup {}
+impl !Sync for BindGroup {}
+
+impl BindGroup {
+    pub fn raw(self) -> sys::WGPUBindGroup { self.raw }
+}
+
+impl Drop for BindGroup {
+    fn drop(ref self) { unsafe { sys::wgpuBindGroupRelease(self.raw) } }
+}

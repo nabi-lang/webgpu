@@ -1,0 +1,189 @@
+//! Surfaces: a window's swap chain, its textures, and views of them.
+
+use bare::ptr::{CPtr, ConstPtr, addr_of};
+use pkg::device::Device;
+use pkg::instance::{Adapter, GpuError, Instance};
+use pkg::sys;
+
+pub type TextureFormat = sys::WGPUTextureFormat;
+
+/// Wait for vertical blank (always supported).
+pub const PRESENT_FIFO: u32 = sys::WGPUPresentMode_Fifo;
+/// Do not wait: may tear.
+pub const PRESENT_IMMEDIATE: u32 = sys::WGPUPresentMode_Immediate;
+/// Do not wait, replace the queued frame.
+pub const PRESENT_MAILBOX: u32 = sys::WGPUPresentMode_Mailbox;
+
+/// What a surface draws into, without SDL.
+pub enum SurfaceSource {
+    /// A `CAMetalLayer*`.
+    Metal { layer: CPtr<c_void>; },
+    /// An X11 `Display*` and `Window`.
+    Xlib { display: CPtr<c_void>; window: u64; },
+    /// A `wl_display*` and `wl_surface*`.
+    Wayland { display: CPtr<c_void>; surface: CPtr<c_void>; },
+    /// An `HWND` and its `HINSTANCE`.
+    Win32 { hwnd: CPtr<c_void>; hinstance: CPtr<c_void>; },
+}
+
+impl Instance {
+    /// A surface drawing into `window`.
+    pub fn create_surface(self, ref window: sdl::Window) throws (GpuError) -> Surface {
+        let source = match try window.native() catch e: sdl::SdlError { throw GpuError { what: "Window::native", message: f"{e}" } } {
+            sdl::NativeHandle::Metal { layer } => SurfaceSource::Metal { layer },
+            sdl::NativeHandle::Xlib { display, window } => SurfaceSource::Xlib { display, window },
+            sdl::NativeHandle::Wayland { display, surface } => SurfaceSource::Wayland { display, surface },
+            sdl::NativeHandle::Win32 { hwnd, hinstance } => SurfaceSource::Win32 { hwnd, hinstance },
+        };
+        try self.create_surface_from(source)
+    }
+
+    /// A surface drawing into `source`, which must outlive it.
+    pub fn create_surface_from(self, source: SurfaceSource) throws (GpuError) -> Surface {
+        let chain = |s: sys::WGPUSType| sys::WGPUChainedStruct { next: CPtr::null(), sType: s };
+        let raw = match source {
+            SurfaceSource::Metal { layer } => {
+                let src = sys::WGPUSurfaceSourceMetalLayer { chain: chain(sys::WGPUSType_SurfaceSourceMetalLayer), layer };
+                self.surface_with(CPtr::from_ptr(addr_of(src)).cast())
+            },
+            SurfaceSource::Xlib { display, window } => {
+                let src = sys::WGPUSurfaceSourceXlibWindow { chain: chain(sys::WGPUSType_SurfaceSourceXlibWindow), display, window };
+                self.surface_with(CPtr::from_ptr(addr_of(src)).cast())
+            },
+            SurfaceSource::Wayland { display, surface } => {
+                let src = sys::WGPUSurfaceSourceWaylandSurface { chain: chain(sys::WGPUSType_SurfaceSourceWaylandSurface), display, surface };
+                self.surface_with(CPtr::from_ptr(addr_of(src)).cast())
+            },
+            SurfaceSource::Win32 { hwnd, hinstance } => {
+                let src = sys::WGPUSurfaceSourceWindowsHWND { chain: chain(sys::WGPUSType_SurfaceSourceWindowsHWND), hinstance, hwnd };
+                self.surface_with(CPtr::from_ptr(addr_of(src)).cast())
+            },
+        };
+        if raw.is_null() {
+            throw GpuError { what: "wgpuInstanceCreateSurface", message: "no surface for this window" };
+        }
+        Surface { raw }
+    }
+
+    fn surface_with(self, chain: CPtr<sys::WGPUChainedStruct>) -> sys::WGPUSurface {
+        let desc = sys::WGPUSurfaceDescriptor { nextInChain: chain, label: pkg::text::none_view() };
+        unsafe { sys::wgpuInstanceCreateSurface(self.raw(), CPtr::from_ptr(addr_of(desc))) }
+    }
+}
+
+/// A window's swap chain. `configure` it before the first frame and
+/// whenever the window's pixel size changes.
+pub struct Surface {
+    raw: sys::WGPUSurface;
+}
+
+impl !Send for Surface {}
+impl !Sync for Surface {}
+
+impl Surface {
+    pub fn raw(self) -> sys::WGPUSurface { self.raw }
+
+    /// The formats `adapter` can present in, preferred first.
+    pub fn formats(self, ref adapter: Adapter) -> List<TextureFormat> {
+        let caps = sys::WGPU_SURFACE_CAPABILITIES_INIT;
+        let out: List<TextureFormat> = [];
+        if unsafe { sys::wgpuSurfaceGetCapabilities(self.raw, adapter.raw(), CPtr::from_ptr(addr_of(caps))) } != sys::WGPUStatus_Success {
+            return out;
+        }
+        if let p: ConstPtr<TextureFormat> = caps.formats.as_const() {
+            for i in 0..caps.formatCount {
+                out.push(unsafe { p.as_many().read(i) });
+            }
+        }
+        unsafe { sys::wgpuSurfaceCapabilitiesFreeMembers(caps) };
+        out
+    }
+
+    /// The first format `formats` lists, else BGRA8Unorm.
+    pub fn preferred_format(self, ref adapter: Adapter) -> TextureFormat {
+        let f = self.formats(ref adapter);
+        if f.is_empty() { sys::WGPUTextureFormat_BGRA8Unorm } else { f[0] }
+    }
+
+    /// Set the swap chain up: `width` x `height` pixels of `format`,
+    /// presented by `present_mode` (`PRESENT_*`).
+    pub fn configure(self, ref device: Device, format: TextureFormat, width: u32, height: u32, present_mode: u32) {
+        let config = sys::WGPUSurfaceConfiguration {
+            nextInChain: CPtr::null(),
+            device: device.raw(),
+            format,
+            usage: sys::WGPUTextureUsage_RenderAttachment,
+            width,
+            height,
+            viewFormatCount: 0,
+            viewFormats: CPtr::null(),
+            alphaMode: sys::WGPUCompositeAlphaMode_Auto,
+            presentMode: present_mode,
+        };
+        unsafe { sys::wgpuSurfaceConfigure(self.raw, CPtr::from_ptr(addr_of(config))) };
+    }
+
+    /// The texture to draw the next frame into. `none` when this frame
+    /// cannot be drawn (timeout, the window is hidden, or the surface is
+    /// outdated or lost: configure it again); throws on other errors.
+    pub fn current_texture(self) throws (GpuError) -> SurfaceTexture | none {
+        let st = sys::WGPU_SURFACE_TEXTURE_INIT;
+        unsafe { sys::wgpuSurfaceGetCurrentTexture(self.raw, CPtr::from_ptr(addr_of(st))) };
+        match st.status {
+            s if s == sys::WGPUSurfaceGetCurrentTextureStatus_SuccessOptimal || s == sys::WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal => {
+                SurfaceTexture { raw: st.texture, suboptimal: s == sys::WGPUSurfaceGetCurrentTextureStatus_SuccessSuboptimal }
+            },
+            s if s == sys::WGPUSurfaceGetCurrentTextureStatus_Timeout || s == sys::WGPUSurfaceGetCurrentTextureStatus_Outdated || s == sys::WGPUSurfaceGetCurrentTextureStatus_Lost || s == pkg::wgpu::WGPUSurfaceGetCurrentTextureStatus_Occluded => {
+                if !st.texture.is_null() { unsafe { sys::wgpuTextureRelease(st.texture) }; }
+                none
+            },
+            s => throw GpuError { what: "wgpuSurfaceGetCurrentTexture", message: f"status {s}" },
+        }
+    }
+
+    /// Show the frame drawn into the current texture.
+    pub fn present(self) { _ = unsafe { sys::wgpuSurfacePresent(self.raw) }; }
+}
+
+impl Drop for Surface {
+    fn drop(ref self) { unsafe { sys::wgpuSurfaceRelease(self.raw) } }
+}
+
+/// The texture of one frame (`Surface::current_texture`).
+pub struct SurfaceTexture {
+    raw: sys::WGPUTexture;
+    /// Presentable, but the surface should be configured again.
+    pub suboptimal: bool;
+}
+
+impl !Send for SurfaceTexture {}
+impl !Sync for SurfaceTexture {}
+
+impl SurfaceTexture {
+    pub fn raw(self) -> sys::WGPUTexture { self.raw }
+
+    /// A view of the whole texture, to render into.
+    pub fn view(self) -> TextureView {
+        TextureView { raw: unsafe { sys::wgpuTextureCreateView(self.raw, CPtr::null()) } }
+    }
+}
+
+impl Drop for SurfaceTexture {
+    fn drop(ref self) { unsafe { sys::wgpuTextureRelease(self.raw) } }
+}
+
+/// A view of a texture.
+pub struct TextureView {
+    raw: sys::WGPUTextureView;
+}
+
+impl !Send for TextureView {}
+impl !Sync for TextureView {}
+
+impl TextureView {
+    pub fn raw(self) -> sys::WGPUTextureView { self.raw }
+}
+
+impl Drop for TextureView {
+    fn drop(ref self) { unsafe { sys::wgpuTextureViewRelease(self.raw) } }
+}

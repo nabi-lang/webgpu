@@ -1,0 +1,13 @@
+Package {
+    name: "triangle",
+    version: "0.1.0",
+    nabi_version: "0.2.0",
+    toolchain: "0.2",
+    description: "A window, a clear color, a WGSL triangle moved by keyboard, mouse and gamepad, and the collector paced per frame",
+    license: "MIT OR Apache-2.0",
+    publish: false,
+    deps: {
+        "sdl": Dep::path("../../../sdl"),
+        "webgpu": Dep::path("../.."),
+    },
+}

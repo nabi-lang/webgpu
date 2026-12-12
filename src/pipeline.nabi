@@ -1,0 +1,82 @@
+//! Render pipelines.
+
+use bare::ptr::{CPtr, addr_of};
+use pkg::device::{Device, ShaderModule};
+use pkg::surface::TextureFormat;
+use pkg::sys;
+use pkg::text::view;
+
+/// The layout of one bind group of a pipeline.
+pub struct BindGroupLayout {
+    raw: sys::WGPUBindGroupLayout;
+}
+
+impl !Send for BindGroupLayout {}
+impl !Sync for BindGroupLayout {}
+
+impl BindGroupLayout {
+    pub fn raw(self) -> sys::WGPUBindGroupLayout { self.raw }
+}
+
+impl Drop for BindGroupLayout {
+    fn drop(ref self) { unsafe { sys::wgpuBindGroupLayoutRelease(self.raw) } }
+}
+
+/// How to draw: shaders, primitive assembly, one color target.
+pub struct RenderPipeline {
+    raw: sys::WGPURenderPipeline;
+}
+
+impl !Send for RenderPipeline {}
+impl !Sync for RenderPipeline {}
+
+impl Device {
+    /// A pipeline drawing triangle lists with `shader`'s `vs_entry` and
+    /// `fs_entry` into one `format` target, without vertex buffers (the
+    /// vertex shader makes its positions) and with the layout the
+    /// shader implies.
+    pub fn create_render_pipeline(self, label: str, ref shader: ShaderModule, vs_entry: str, fs_entry: str, format: TextureFormat) -> RenderPipeline {
+        let target = sys::WGPUColorTargetState { format, ..sys::WGPU_COLOR_TARGET_STATE_INIT };
+        let fragment = sys::WGPUFragmentState {
+            nextInChain: CPtr::null(),
+            module: shader.raw(),
+            entryPoint: view(fs_entry),
+            constantCount: 0,
+            constants: CPtr::null(),
+            targetCount: 1,
+            targets: CPtr::from_ptr(addr_of(target)),
+        };
+        let desc = sys::WGPURenderPipelineDescriptor {
+            nextInChain: CPtr::null(),
+            label: view(label),
+            layout: CPtr::null(),
+            vertex: sys::WGPUVertexState {
+                nextInChain: CPtr::null(),
+                module: shader.raw(),
+                entryPoint: view(vs_entry),
+                constantCount: 0,
+                constants: CPtr::null(),
+                bufferCount: 0,
+                buffers: CPtr::null(),
+            },
+            primitive: sys::WGPUPrimitiveState { topology: sys::WGPUPrimitiveTopology_TriangleList, ..sys::WGPU_PRIMITIVE_STATE_INIT },
+            depthStencil: CPtr::null(),
+            multisample: sys::WGPU_MULTISAMPLE_STATE_INIT,
+            fragment: CPtr::from_ptr(addr_of(fragment)),
+        };
+        RenderPipeline { raw: unsafe { sys::wgpuDeviceCreateRenderPipeline(self.raw(), CPtr::from_ptr(addr_of(desc))) } }
+    }
+}
+
+impl RenderPipeline {
+    pub fn raw(self) -> sys::WGPURenderPipeline { self.raw }
+
+    /// The layout of bind group `index`, as the shader declares it.
+    pub fn bind_group_layout(self, index: u32) -> BindGroupLayout {
+        BindGroupLayout { raw: unsafe { sys::wgpuRenderPipelineGetBindGroupLayout(self.raw, index) } }
+    }
+}
+
+impl Drop for RenderPipeline {
+    fn drop(ref self) { unsafe { sys::wgpuRenderPipelineRelease(self.raw) } }
+}

@@ -1,0 +1,18 @@
+Package {
+    name: "webgpu",
+    version: "0.1.0",
+    nabi_version: "0.2.0",
+    toolchain: "0.2",
+    description: "WebGPU for Nabi through wgpu-native: instance, surface, device, buffers, WGSL shaders, render pipelines, and the raw webgpu.h API",
+    license: "MIT OR Apache-2.0",
+    repository: "https://github.com/nabi-lang/webgpu",
+    keywords: ["webgpu", "wgpu", "gpu", "graphics", "game"],
+    categories: ["graphics", "game-development", "api-bindings"],
+    links: "wgpu_native",
+    deps: {
+        "sdl": Dep::path("../sdl"),
+    },
+    native: {
+        "wgpu-native": Dep::native(url: "native/wgpu-native.nabion", sha256: "397e7295a2a9cfc67d83c7137be9379db5d12ad0fc7c22f27c5d1b96d50ef782"),
+    },
+}

@@ -1,0 +1,212 @@
+//! The instance, adapters, and requesting a device.
+
+use bare::ffi::Handle;
+use bare::ptr::{CPtr, addr_of};
+use pkg::device::Device;
+use pkg::surface::Surface;
+use pkg::sys;
+use pkg::text::{none_view, read};
+
+/// A WebGPU call that failed, with wgpu's message.
+#[derive(Debug, Error, PartialEq)]
+#[display("{self.what}: {self.message}")]
+pub struct GpuError {
+    pub what: str;
+    pub message: str;
+}
+
+/// The entry point: makes surfaces and finds adapters.
+pub struct Instance {
+    raw: sys::WGPUInstance;
+}
+
+impl !Send for Instance {}
+impl !Sync for Instance {}
+
+impl Instance {
+    pub fn new() -> Instance {
+        Instance { raw: unsafe { sys::wgpuCreateInstance(CPtr::null()) } }
+    }
+
+    pub fn raw(self) -> sys::WGPUInstance { self.raw }
+
+    /// Run the callbacks of finished requests.
+    pub fn process_events(self) { unsafe { sys::wgpuInstanceProcessEvents(self.raw) } }
+
+    /// An adapter (a GPU and its driver) that can present to `surface`,
+    /// high-performance first.
+    pub fn request_adapter(self, ref surface: Surface) throws (GpuError) -> Adapter {
+        try self.adapter_for(surface.raw())
+    }
+
+    /// An adapter for drawing off screen (no surface), high-performance
+    /// first.
+    pub fn request_any_adapter(self) throws (GpuError) -> Adapter {
+        try self.adapter_for(CPtr::null())
+    }
+
+    fn adapter_for(self, surface: sys::WGPUSurface) throws (GpuError) -> Adapter {
+        let opts = sys::WGPURequestAdapterOptions {
+            nextInChain: CPtr::null(),
+            featureLevel: sys::WGPUFeatureLevel_Core,
+            powerPreference: sys::WGPUPowerPreference_HighPerformance,
+            forceFallbackAdapter: 0,
+            backendType: sys::WGPUBackendType_Undefined,
+            compatibleSurface: surface,
+        };
+        let out: List<sys::WGPUAdapter | str> = [];
+        let h = Handle::new(out);
+        let info = sys::WGPURequestAdapterCallbackInfo {
+            nextInChain: CPtr::null(),
+            mode: sys::WGPUCallbackMode_AllowProcessEvents,
+            callback: on_adapter,
+            userdata1: h.as_ptr(),
+            userdata2: CPtr::null(),
+        };
+        _ = unsafe { sys::wgpuInstanceRequestAdapter(self.raw, CPtr::from_ptr(addr_of(opts)), info) };
+        self.wait(out);
+        h.release();
+        match out[0] {
+            a: sys::WGPUAdapter => Adapter { raw: a, instance: self.raw },
+            m: str => throw GpuError { what: "wgpuInstanceRequestAdapter", message: m },
+        }
+    }
+
+    /// Process events until a callback put a result in `out`.
+    fn wait<T>(self, out: List<T>) {
+        while out.is_empty() {
+            self.process_events();
+        }
+    }
+}
+
+impl Drop for Instance {
+    fn drop(ref self) { unsafe { sys::wgpuInstanceRelease(self.raw) } }
+}
+
+extern "C" fn on_adapter(status: sys::WGPURequestAdapterStatus, adapter: sys::WGPUAdapter, message: sys::WGPUStringView, ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
+    let out = unsafe { Handle::<List<sys::WGPUAdapter | str>>::from_ptr(ud1) }.get();
+    if status == sys::WGPURequestAdapterStatus_Success {
+        out.push(adapter);
+    } else {
+        out.push(f"status {status}: {read(message)}");
+    }
+}
+
+/// What an adapter is (`Adapter::info`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct AdapterInfo {
+    pub vendor: str;
+    pub architecture: str;
+    pub device: str;
+    pub description: str;
+    /// `sys::WGPUBackendType_*`; `backend_name` names it.
+    pub backend: u32;
+    pub vendor_id: u32;
+    pub device_id: u32;
+}
+
+/// "Metal", "Vulkan", "D3D12", ...
+pub fn backend_name(backend: u32) -> str {
+    match backend {
+        b if b == sys::WGPUBackendType_Null => "Null",
+        b if b == sys::WGPUBackendType_WebGPU => "WebGPU",
+        b if b == sys::WGPUBackendType_D3D11 => "D3D11",
+        b if b == sys::WGPUBackendType_D3D12 => "D3D12",
+        b if b == sys::WGPUBackendType_Metal => "Metal",
+        b if b == sys::WGPUBackendType_Vulkan => "Vulkan",
+        b if b == sys::WGPUBackendType_OpenGL => "OpenGL",
+        b if b == sys::WGPUBackendType_OpenGLES => "OpenGLES",
+        _ => "unknown",
+    }
+}
+
+/// A GPU and its driver.
+pub struct Adapter {
+    raw: sys::WGPUAdapter;
+    instance: sys::WGPUInstance;
+}
+
+impl !Send for Adapter {}
+impl !Sync for Adapter {}
+
+impl Adapter {
+    pub fn raw(self) -> sys::WGPUAdapter { self.raw }
+
+    pub fn info(self) -> AdapterInfo {
+        let i = sys::WGPUAdapterInfo {
+            nextInChain: CPtr::null(),
+            vendor: none_view(),
+            architecture: none_view(),
+            device: none_view(),
+            description: none_view(),
+            backendType: 0,
+            adapterType: 0,
+            vendorID: 0,
+            deviceID: 0,
+            subgroupMinSize: 0,
+            subgroupMaxSize: 0,
+        };
+        _ = unsafe { sys::wgpuAdapterGetInfo(self.raw, CPtr::from_ptr(addr_of(i))) };
+        let out = AdapterInfo {
+            vendor: read(i.vendor),
+            architecture: read(i.architecture),
+            device: read(i.device),
+            description: read(i.description),
+            backend: i.backendType,
+            vendor_id: i.vendorID,
+            device_id: i.deviceID,
+        };
+        unsafe { sys::wgpuAdapterInfoFreeMembers(i) };
+        out
+    }
+
+    /// A device with the default limits and no extra features. Errors
+    /// no `ErrorScope` catches go to stderr.
+    pub fn request_device(self) throws (GpuError) -> Device {
+        let desc = sys::WGPUDeviceDescriptor {
+            uncapturedErrorCallbackInfo: sys::WGPUUncapturedErrorCallbackInfo {
+                nextInChain: CPtr::null(),
+                callback: on_error,
+                userdata1: CPtr::null(),
+                userdata2: CPtr::null(),
+            },
+            ..sys::WGPU_DEVICE_DESCRIPTOR_INIT
+        };
+        let out: List<sys::WGPUDevice | str> = [];
+        let h = Handle::new(out);
+        let info = sys::WGPURequestDeviceCallbackInfo {
+            nextInChain: CPtr::null(),
+            mode: sys::WGPUCallbackMode_AllowProcessEvents,
+            callback: on_device,
+            userdata1: h.as_ptr(),
+            userdata2: CPtr::null(),
+        };
+        _ = unsafe { sys::wgpuAdapterRequestDevice(self.raw, CPtr::from_ptr(addr_of(desc)), info) };
+        while out.is_empty() {
+            unsafe { sys::wgpuInstanceProcessEvents(self.instance) };
+        }
+        h.release();
+        match out[0] {
+            d: sys::WGPUDevice => Device::from_raw(d),
+            m: str => throw GpuError { what: "wgpuAdapterRequestDevice", message: m },
+        }
+    }
+}
+
+impl Drop for Adapter {
+    fn drop(ref self) { unsafe { sys::wgpuAdapterRelease(self.raw) } }
+}
+
+extern "C" fn on_device(status: sys::WGPURequestDeviceStatus, device: sys::WGPUDevice, message: sys::WGPUStringView, ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
+    let out = unsafe { Handle::<List<sys::WGPUDevice | str>>::from_ptr(ud1) }.get();
+    if status == sys::WGPURequestDeviceStatus_Success {
+        out.push(device);
+    } else {
+        out.push(f"status {status}: {read(message)}");
+    }
+}
+
+extern "C" fn on_error(_device: CPtr<sys::WGPUDevice>, kind: sys::WGPUErrorType, message: sys::WGPUStringView, _ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
+    eprintln(f"webgpu: uncaptured error {kind}: {read(message)}");
+}

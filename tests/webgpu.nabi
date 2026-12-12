@@ -1,0 +1,49 @@
+// Off screen: an adapter without a surface, a device, a buffer write, a
+// WGSL module and a pipeline. Fails only where there is no GPU at all
+// (wgpu then has no adapter).
+
+use pkg::sys;
+
+fn expect(ok: bool, what: str) {
+    if !ok { panic(f"check failed: {what}"); }
+}
+
+const SHADER: str = "
+struct U { tint: vec4f };
+@group(0) @binding(0) var<uniform> u: U;
+
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    let x = f32(i32(i) - 1);
+    let y = f32(i32(i & 1u) * 2 - 1);
+    return vec4f(x * 0.5, y * 0.5, 0.0, 1.0);
+}
+
+@fragment fn fs() -> @location(0) vec4f { return u.tint; }
+";
+
+#[test]
+fn device_buffer_pipeline() {
+    let gpu = pkg::Instance::new();
+    let adapter = try! gpu.request_any_adapter();
+    let info = adapter.info();
+    println(f"adapter: {info.device} ({pkg::backend_name(info.backend)})");
+    expect(pkg::backend_name(info.backend) != "unknown", "backend");
+    let device = try! adapter.request_device();
+    let queue = device.queue();
+
+    let buf = device.create_buffer("tint", 16, pkg::BUFFER_UNIFORM | pkg::BUFFER_COPY_DST);
+    expect(buf.size() == 16, "size");
+    let tint: List<f32> = [1.0, 0.5, 0.25, 1.0];
+    queue.write_buffer(ref buf, 0, tint);
+
+    let shader = device.create_shader_module("triangle", SHADER);
+    let pipeline = device.create_render_pipeline("triangle", ref shader, "vs", "fs", sys::WGPUTextureFormat_RGBA8Unorm);
+    let layout = pipeline.bind_group_layout(0);
+    let group = device.create_bind_group(ref layout, [buf.raw()]);
+    expect(!group.raw().is_null(), "bind group");
+
+    let enc = device.create_command_encoder();
+    let cmds = enc.finish();
+    queue.submit(cmds);
+    _ = device.poll(true);
+}

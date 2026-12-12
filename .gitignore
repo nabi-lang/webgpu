@@ -1,0 +1,7 @@
+**/target/
+.*.fp
+.DS_Store
+native/*.tgz
+native/*.sum
+*.log
+examples/*/target/

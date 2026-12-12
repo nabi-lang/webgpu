@@ -1,0 +1,111 @@
+//! Recording commands: encoders, render passes, command buffers.
+
+use bare::ptr::{CPtr, addr_of};
+use pkg::device::BindGroup;
+use pkg::pipeline::RenderPipeline;
+use pkg::surface::TextureView;
+use pkg::sys;
+use pkg::text::none_view;
+
+/// A color, linear 0..1 components.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Color {
+    pub r: f64;
+    pub g: f64;
+    pub b: f64;
+    pub a: f64 = 1.0;
+}
+
+/// Records commands into a `CommandBuffer` (`finish`).
+pub struct CommandEncoder {
+    raw: sys::WGPUCommandEncoder;
+}
+
+impl !Send for CommandEncoder {}
+impl !Sync for CommandEncoder {}
+
+impl CommandEncoder {
+    pub(pkg) fn from_raw(raw: sys::WGPUCommandEncoder) -> CommandEncoder { CommandEncoder { raw } }
+
+    pub fn raw(self) -> sys::WGPUCommandEncoder { self.raw }
+
+    /// A render pass into `target`, cleared to `clear` first. The pass
+    /// ends when it is released: bind it with `using`.
+    pub fn begin_render_pass(self, ref target: TextureView, clear: Color) -> RenderPass {
+        let color = sys::WGPURenderPassColorAttachment {
+            nextInChain: CPtr::null(),
+            view: target.raw(),
+            depthSlice: sys::WGPU_DEPTH_SLICE_UNDEFINED,
+            resolveTarget: CPtr::null(),
+            loadOp: sys::WGPULoadOp_Clear,
+            storeOp: sys::WGPUStoreOp_Store,
+            clearValue: sys::WGPUColor { r: clear.r, g: clear.g, b: clear.b, a: clear.a },
+        };
+        let desc = sys::WGPURenderPassDescriptor {
+            nextInChain: CPtr::null(),
+            label: none_view(),
+            colorAttachmentCount: 1,
+            colorAttachments: CPtr::from_ptr(addr_of(color)),
+            depthStencilAttachment: CPtr::null(),
+            occlusionQuerySet: CPtr::null(),
+            timestampWrites: CPtr::null(),
+        };
+        RenderPass { raw: unsafe { sys::wgpuCommandEncoderBeginRenderPass(self.raw, CPtr::from_ptr(addr_of(desc))) } }
+    }
+
+    /// The recorded commands, to `Queue::submit`. Record no more after.
+    pub fn finish(self) -> CommandBuffer {
+        CommandBuffer { raw: unsafe { sys::wgpuCommandEncoderFinish(self.raw, CPtr::null()) } }
+    }
+}
+
+impl Drop for CommandEncoder {
+    fn drop(ref self) { unsafe { sys::wgpuCommandEncoderRelease(self.raw) } }
+}
+
+/// Draw commands into one set of targets. Released, it ends.
+pub struct RenderPass {
+    raw: sys::WGPURenderPassEncoder;
+}
+
+impl !Send for RenderPass {}
+impl !Sync for RenderPass {}
+
+impl RenderPass {
+    pub fn raw(self) -> sys::WGPURenderPassEncoder { self.raw }
+
+    pub fn set_pipeline(self, ref pipeline: RenderPipeline) {
+        unsafe { sys::wgpuRenderPassEncoderSetPipeline(self.raw, pipeline.raw()) };
+    }
+
+    pub fn set_bind_group(self, index: u32, ref group: BindGroup) {
+        unsafe { sys::wgpuRenderPassEncoderSetBindGroup(self.raw, index, group.raw(), 0, CPtr::null()) };
+    }
+
+    pub fn draw(self, vertices: u32, instances: u32, first_vertex: u32, first_instance: u32) {
+        unsafe { sys::wgpuRenderPassEncoderDraw(self.raw, vertices, instances, first_vertex, first_instance) };
+    }
+}
+
+impl Drop for RenderPass {
+    fn drop(ref self) {
+        unsafe { sys::wgpuRenderPassEncoderEnd(self.raw) };
+        unsafe { sys::wgpuRenderPassEncoderRelease(self.raw) };
+    }
+}
+
+/// Recorded commands, ready to submit.
+pub struct CommandBuffer {
+    raw: sys::WGPUCommandBuffer;
+}
+
+impl !Send for CommandBuffer {}
+impl !Sync for CommandBuffer {}
+
+impl CommandBuffer {
+    pub fn raw(self) -> sys::WGPUCommandBuffer { self.raw }
+}
+
+impl Drop for CommandBuffer {
+    fn drop(ref self) { unsafe { sys::wgpuCommandBufferRelease(self.raw) } }
+}

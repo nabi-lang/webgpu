@@ -1,0 +1,34 @@
+//! `WGPUStringView` to and from `str`.
+
+use bare::ptr::{CPtr, ConstPtr};
+use pkg::sys::WGPUStringView;
+
+/// A view of `s` for one call: valid while the caller holds `s`.
+pub(pkg) fn view(s: str) -> WGPUStringView {
+    WGPUStringView { data: CPtr::from_addr(s.as_ptr().addr()), length: s.len() }
+}
+
+/// The empty, null view (`WGPU_STRING_VIEW_INIT`'s "no string").
+pub(pkg) fn none_view() -> WGPUStringView {
+    WGPUStringView { data: CPtr::null(), length: pkg::sys::WGPU_STRLEN }
+}
+
+/// The text of a view C handed over, copied; "" for null.
+pub(pkg) fn read(v: WGPUStringView) -> str {
+    let at = match v.data.cast::<u8>().as_const() {
+        p: ConstPtr<u8> => p.as_many(),
+        none => return "",
+    };
+    let n = if v.length == pkg::sys::WGPU_STRLEN {
+        let i = 0usize;
+        while unsafe { at.read(i) } != 0u8 { i += 1; }
+        i
+    } else {
+        v.length
+    };
+    let bytes: List<u8> = List::with_capacity(n);
+    for i in 0..n {
+        bytes.push(unsafe { at.read(i) });
+    }
+    try? str::from_utf8(bytes) ?? ""
+}

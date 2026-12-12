@@ -1,0 +1,36 @@
+//! WebGPU for Nabi, through wgpu-native (Metal on macOS, Vulkan or GL on
+//! Linux, DX12 or Vulkan on Windows). The safe layer covers what a frame
+//! of drawing needs: an instance, a surface from an `sdl::Window`, an
+//! adapter and device, buffers, WGSL shader modules, render pipelines,
+//! command encoders and render passes. Every object is released when
+//! its owner drops it. `sys` is all of webgpu.h and `wgpu` what
+//! wgpu-native adds, for the rest.
+//!
+//! ```nabi norun
+//! let sdl = try sdl::init(sdl::INIT_VIDEO);
+//! let window = try sdl::Window::new("demo", 800, 600, sdl::WINDOW_RESIZABLE);
+//! let gpu = webgpu::Instance::new();
+//! let surface = try gpu.create_surface(ref window);
+//! let adapter = try gpu.request_adapter(ref surface);
+//! let device = try adapter.request_device();
+//! let format = surface.preferred_format(ref adapter);
+//! surface.configure(ref device, format, 800, 600, webgpu::PRESENT_FIFO);
+//! ```
+//!
+//! WebGPU objects are `!Send`: use them on the thread that made them.
+
+pub mod sys;
+pub mod wgpu;
+
+mod command;
+mod device;
+mod instance;
+mod pipeline;
+mod surface;
+mod text;
+
+pub use command::{Color, CommandBuffer, CommandEncoder, RenderPass};
+pub use device::{BUFFER_COPY_DST, BUFFER_INDEX, BUFFER_UNIFORM, BUFFER_VERTEX, BindGroup, Buffer, Device, Queue, ShaderModule};
+pub use instance::{Adapter, AdapterInfo, GpuError, Instance, backend_name};
+pub use pipeline::{BindGroupLayout, RenderPipeline};
+pub use surface::{PRESENT_FIFO, PRESENT_IMMEDIATE, PRESENT_MAILBOX, Surface, SurfaceSource, SurfaceTexture, TextureFormat, TextureView};

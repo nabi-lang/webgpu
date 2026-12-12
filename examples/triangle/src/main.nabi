@@ -1,0 +1,323 @@
+//! A window, a clear color and a WGSL triangle, driven by input, with
+//! the collector paced to the frame (`gc::Frame`).
+//!
+//!     triangle [--garbage KiB] [--assets MiB] [--fps N] [--seconds S] [--budget ms] [--vsync] [--no-frame]
+//!
+//! Frames are paced to `--fps` (default 60) by sleeping, and presented
+//! without waiting for vertical blank unless `--vsync`: a frame's idle
+//! time is then known, and goes to the collector.
+//! Esc quits. Space or gamepad South cycles the clear color. The arrow
+//! keys or the left stick move the triangle; the mouse position tints
+//! it; a mouse click or gamepad East reverses its spin. Every frame
+//! allocates `--garbage` KiB (default 512) of short-lived objects over
+//! `--assets` MiB (default 16) of long-lived ones. Once a second the
+//! console and the title show the frame rate and the collector's
+//! pauses; `--seconds` quits after that long and prints percentiles.
+
+use bare::gc;
+use core::time::{Duration, Instant};
+use std::env;
+use std::thread;
+
+const SHADER: str = "
+struct U { tint: vec4f, offset: vec2f, angle: f32, aspect: f32 };
+@group(0) @binding(0) var<uniform> u: U;
+
+struct V { @builtin(position) pos: vec4f, @location(0) col: vec3f };
+
+@vertex fn vs(@builtin(vertex_index) i: u32) -> V {
+    var p = array<vec2f, 3>(vec2f(0.0, 0.6), vec2f(-0.52, -0.3), vec2f(0.52, -0.3));
+    var c = array<vec3f, 3>(vec3f(1.0, 0.25, 0.2), vec3f(0.2, 0.9, 0.3), vec3f(0.25, 0.4, 1.0));
+    let s = sin(u.angle);
+    let k = cos(u.angle);
+    let q = p[i];
+    let r = vec2f(q.x * k - q.y * s, q.x * s + q.y * k);
+    var o: V;
+    o.pos = vec4f(r.x * u.aspect + u.offset.x, r.y + u.offset.y, 0.0, 1.0);
+    o.col = c[i];
+    return o;
+}
+
+@fragment fn fs(v: V) -> @location(0) vec4f {
+    return vec4f(mix(v.col, u.tint.rgb, u.tint.a), 1.0);
+}
+";
+
+const CLEARS: [webgpu::Color; 4] = [
+    webgpu::Color { r: 0.05, g: 0.06, b: 0.09 },
+    webgpu::Color { r: 0.10, g: 0.18, b: 0.30 },
+    webgpu::Color { r: 0.28, g: 0.10, b: 0.22 },
+    webgpu::Color { r: 0.08, g: 0.24, b: 0.12 },
+];
+
+/// Short-lived per-frame objects, like particles.
+struct Particle { x: f64; y: f64; vx: f64; vy: f64; }
+trait Weigh { fn w(self) -> f64; }
+impl Weigh for Particle { fn w(self) -> f64 { self.x + self.y + self.vx * self.vy } }
+
+struct Options {
+    garbage_kib: i64 = 512;
+    assets_mib: i64 = 16;
+    fps: i64 = 60;
+    seconds: f64 = 0.0;
+    budget_ms: f64 = 1.0;
+    vsync: bool = false;
+    pace_gc: bool = true;
+}
+
+fn options() -> Options {
+    let o = Options {};
+    let a = env::args();
+    let i = 1usize;
+    while i < a.len() {
+        if a[i] == "--vsync" || a[i] == "--no-frame" {
+            if a[i] == "--vsync" { o.vsync = true; } else { o.pace_gc = false; }
+            i += 1;
+            continue;
+        }
+        let v = if i + 1 < a.len() { a[i + 1] } else { "" };
+        match a[i] {
+            "--garbage" => o.garbage_kib = try? v.parse::<i64>() ?? o.garbage_kib,
+            "--assets" => o.assets_mib = try? v.parse::<i64>() ?? o.assets_mib,
+            "--fps" => o.fps = try? v.parse::<i64>() ?? o.fps,
+            "--seconds" => o.seconds = try? v.parse::<f64>() ?? o.seconds,
+            "--budget" => o.budget_ms = try? v.parse::<f64>() ?? o.budget_ms,
+            f => println(f"triangle: unknown option {f}"),
+        }
+        i += 2;
+    }
+    o
+}
+
+/// Element `p` (0..1) of the sorted `xs`.
+fn pct(xs: List<i64>, p: f64) -> i64 {
+    if xs.is_empty() { return 0; }
+    let i = ((xs.len() - 1) as f64 * p + 0.5) as usize;
+    xs[i]
+}
+
+fn ms(ns: i64) -> str { f"{ns as f64 / 1000000.0:.3}" }
+
+fn main() throws {
+    let opt = options();
+    using ctx = try sdl::init(sdl::INIT_VIDEO | sdl::INIT_GAMEPAD),
+          window = try sdl::Window::new("nabi triangle", 960, 640, sdl::WINDOW_RESIZABLE | sdl::WINDOW_HIGH_PIXEL_DENSITY) {
+        println(f"sdl {sdl::platform()}, flags {ctx.flags()}");
+        window.raise();
+        let gpu = webgpu::Instance::new();
+        let surface = try gpu.create_surface(ref window);
+        let adapter = try gpu.request_adapter(ref surface);
+        let info = adapter.info();
+        println(f"adapter {info.device} ({webgpu::backend_name(info.backend)}, {info.description})");
+        let device = try adapter.request_device();
+        let queue = device.queue();
+        let format = surface.preferred_format(ref adapter);
+        let present = if opt.vsync { webgpu::PRESENT_FIFO } else { webgpu::PRESENT_IMMEDIATE };
+        let (pw, ph) = window.size_in_pixels();
+        surface.configure(ref device, format, pw as u32, ph as u32, present);
+
+        let shader = device.create_shader_module("triangle", SHADER);
+        let pipeline = device.create_render_pipeline("triangle", ref shader, "vs", "fs", format);
+        let uniforms = device.create_buffer("uniforms", 32, webgpu::BUFFER_UNIFORM | webgpu::BUFFER_COPY_DST);
+        let layout = pipeline.bind_group_layout(0);
+        let group = device.create_bind_group(ref layout, [uniforms.raw()]);
+
+        // Long-lived data the collector must keep tracing.
+        let assets: List<List<str>> = [];
+        for i in 0..opt.assets_mib * 1024 {
+            let row: List<str> = [];
+            for j in 0..12 { row.push(f"tile {i}:{j} mesh/material ref"); }
+            assets.push(row);
+        }
+
+        let pads: List<sdl::Gamepad> = [];
+        let (size_w, size_h) = (pw, ph);
+        let (x, y, angle, spin) = (0.0f64, 0.0f64, 0.0f64, 1.0f64);
+        let (tint_r, tint_g, tint_b, tint_a) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+        let (stick_x, stick_y) = (0.0f64, 0.0f64);
+        let (left, right, up, down) = (false, false, false, false);
+        let clear = 0usize;
+        let running = true;
+
+        // `--no-frame`: the collector's defaults, for comparison.
+        let frame = gc::Frame::new(if opt.pace_gc { opt.budget_ms } else { 0.0 });
+        let tick = 1000000000 / opt.fps;
+        let start = Instant::now();
+        let garbage = (opt.garbage_kib * 1024) as u64;
+        let sum = 0.0f64;
+
+        // Measurements: frame intervals, work times, every pause.
+        let intervals: List<i64> = [];
+        let works: List<i64> = [];
+        let renders: List<i64> = [];
+        let in_frame: List<i64> = [];
+        let pauses: List<i64> = [];
+        let kinds: Dict<str, List<i64>> = Dict::new();
+        let last_pause = gc::counters().pauses;
+        let (sec_frames, sec_pauses, sec_max, sec_alloc, sec_over, sec_forced) = (0, 0u64, 0u64, 0u64, 0, 0);
+        let sec_start = Instant::now();
+        let prev = Instant::now();
+        let f: i64 = 0;
+
+        while running {
+            let t0 = Instant::now();
+            intervals.push(t0.duration_since(prev).as_ns());
+            prev = t0;
+            if opt.pace_gc { frame.begin(); }
+
+            for e in sdl::poll_events() {
+                match e {
+                    _: sdl::Quit => running = false,
+                    k: sdl::Key => {
+                        if k.down && !k.repeat { println(f"input: key {sdl::key_name(k.key)} down"); }
+                        if k.down && k.key == sdl::KEY_ESCAPE { running = false; }
+                        if k.down && !k.repeat && k.key == sdl::KEY_SPACE { clear = (clear + 1) % 4; }
+                        if k.key == sdl::KEY_LEFT { left = k.down; }
+                        if k.key == sdl::KEY_RIGHT { right = k.down; }
+                        if k.key == sdl::KEY_UP { up = k.down; }
+                        if k.key == sdl::KEY_DOWN { down = k.down; }
+                    },
+                    m: sdl::MouseMotion => {
+                        let (w, h) = window.size();
+                        tint_r = m.x as f64 / w as f64;
+                        tint_g = m.y as f64 / h as f64;
+                        tint_b = 1.0 - tint_r;
+                        tint_a = 0.6;
+                    },
+                    b: sdl::MouseButton => if b.down {
+                        println(f"input: mouse button {b.button} at {b.x:.0},{b.y:.0}");
+                        spin = -spin;
+                    },
+                    r: sdl::WindowResized => {
+                        size_w = r.width;
+                        size_h = r.height;
+                        surface.configure(ref device, format, r.width as u32, r.height as u32, present);
+                    },
+                    g: sdl::GamepadAdded => {
+                        let pad = try sdl::Gamepad::open(g.id);
+                        println(f"input: gamepad {g.id} added: {pad.name()}");
+                        pads.push(pad);
+                    },
+                    g: sdl::GamepadRemoved => println(f"input: gamepad {g.id} removed"),
+                    b: sdl::GamepadButton => if b.down {
+                        println(f"input: gamepad {b.id} button {b.button}");
+                        if b.button == sdl::BUTTON_SOUTH { clear = (clear + 1) % 4; }
+                        if b.button == sdl::BUTTON_EAST { spin = -spin; }
+                    },
+                    a: sdl::GamepadAxis => {
+                        let v = a.value as f64 / 32768.0;
+                        if a.axis == sdl::AXIS_LEFTX { stick_x = if v.abs() < 0.15 { 0.0 } else { v }; }
+                        if a.axis == sdl::AXIS_LEFTY { stick_y = if v.abs() < 0.15 { 0.0 } else { v }; }
+                    },
+                    _ => {},
+                }
+            }
+
+            let dt = 1.0 / opt.fps as f64;
+            let kx = (if right { 1.0 } else { 0.0 }) - (if left { 1.0 } else { 0.0 }) + stick_x;
+            let ky = (if up { 1.0 } else { 0.0 }) - (if down { 1.0 } else { 0.0 }) - stick_y;
+            x = (x + kx * dt).clamp(-0.8, 0.8);
+            y = (y + ky * dt).clamp(-0.8, 0.8);
+            angle += spin * dt;
+
+            // The frame's garbage.
+            let a0 = gc::thread_allocated();
+            let ps: List<any Weigh> = [];
+            while gc::thread_allocated() - a0 < garbage {
+                for i in 0..256 {
+                    ps.push(Particle { x: i as f64, y: f as f64, vx: 0.0, vy: 1.0 });
+                }
+            }
+            for p in ps { sum += p.w(); }
+
+            let aspect = if size_w > 0 { size_h as f64 / size_w as f64 } else { 1.0 };
+            let u: List<f32> = [tint_r as f32, tint_g as f32, tint_b as f32, tint_a as f32, x as f32, y as f32, angle as f32, aspect as f32];
+            queue.write_buffer(ref uniforms, 0, u);
+
+            let r0 = Instant::now();
+            if let tex: webgpu::SurfaceTexture = try surface.current_texture() {
+                let view = tex.view();
+                let enc = device.create_command_encoder();
+                using pass = enc.begin_render_pass(ref view, CLEARS[clear]) {
+                    pass.set_pipeline(ref pipeline);
+                    pass.set_bind_group(0, ref group);
+                    pass.draw(3, 1, 0, 0);
+                }
+                let cmds = enc.finish();
+                queue.submit(cmds);
+                surface.present();
+            } else {
+                let (w, h) = window.size_in_pixels();
+                surface.configure(ref device, format, w as u32, h as u32, present);
+            }
+
+            renders.push(Instant::now().duration_since(r0).as_ns());
+            let in_pauses = gc::counters().pause_total_ns;
+
+            // Pace to the tick; what is left goes to the collector.
+            let next = (f + 1) * tick;
+            let now = start.elapsed().as_ns();
+            works.push(Instant::now().duration_since(t0).as_ns());
+            let idle_ms = if next > now { (next - now) as f64 / 1000000.0 } else { 0.0 };
+            in_frame.push(in_pauses as i64);
+            let g = frame.end(if opt.pace_gc { idle_ms } else { 0.0 });
+            let after = start.elapsed().as_ns();
+            // Sleep overshoots by up to ~2 ms: sleep short, then spin.
+            if next - after > 2000000 { thread::sleep(Duration::ns(next - after - 2000000)); }
+            while start.elapsed().as_ns() < next {}
+            f += 1;
+
+            for p in gc::last_pauses() {
+                if p.number >= last_pause {
+                    pauses.push(p.ns as i64);
+                    let k = f"{p.kind:?}";
+                    if !kinds.contains_key(k) { kinds[k] = []; }
+                    kinds[k].push(p.ns as i64);
+                    last_pause = p.number + 1;
+                }
+            }
+            sec_frames += 1;
+            sec_pauses += g.pauses;
+            if g.max_pause_ns > sec_max { sec_max = g.max_pause_ns; }
+            sec_alloc += g.allocated;
+            if g.over_budget { sec_over += 1; }
+            if g.forced { sec_forced += 1; }
+            if sec_start.elapsed().as_ns() >= 1000000000 {
+                let line = f"{sec_frames} fps | gc {sec_pauses} pauses, max {ms(sec_max as i64)} ms, {sec_over} over budget, {sec_forced} forced | alloc {sec_alloc / 1024} KiB/s | young {g.young_used * 100.0:.0}%";
+                println(line);
+                window.set_title(f"nabi triangle | {line}");
+                (sec_frames, sec_pauses, sec_max, sec_alloc, sec_over, sec_forced) = (0, 0u64, 0u64, 0u64, 0, 0);
+                sec_start = Instant::now();
+            }
+            if opt.seconds > 0.0 && start.elapsed().as_secs_f64() >= opt.seconds { running = false; }
+        }
+
+        // Drop the first second: startup and the asset build.
+        let skip = opt.fps as usize;
+        let iv = if intervals.len() > skip { intervals[skip:intervals.len()].to_list() } else { intervals };
+        let wk = if works.len() > skip { works[skip:works.len()].to_list() } else { works };
+        let rd = if renders.len() > skip { renders[skip:renders.len()].to_list() } else { renders };
+        rd.sort();
+        iv.sort();
+        wk.sort();
+        pauses.sort();
+        let mode = if opt.pace_gc { f"gc::Frame budget {opt.budget_ms} ms" } else { "collector defaults" };
+        println(f"frames {f}, garbage {opt.garbage_kib} KiB/frame, assets {opt.assets_mib} MiB, {mode}, {opt.fps} fps");
+        println(f"gc pauses {pauses.len()}: p50 {ms(pct(pauses, 0.5))} p99 {ms(pct(pauses, 0.99))} max {ms(pct(pauses, 1.0))} ms");
+        for (k, v) in kinds {
+            v.sort();
+            println(f"  {k}: {v.len()}, p50 {ms(pct(v, 0.5))} p99 {ms(pct(v, 0.99))} max {ms(pct(v, 1.0))} ms");
+        }
+        println(f"frame interval: p50 {ms(pct(iv, 0.5))} p99 {ms(pct(iv, 0.99))} p99.9 {ms(pct(iv, 0.999))} max {ms(pct(iv, 1.0))} ms");
+        println(f"frame work: p50 {ms(pct(wk, 0.5))} p99 {ms(pct(wk, 0.99))} p99.9 {ms(pct(wk, 0.999))} max {ms(pct(wk, 1.0))} ms");
+        println(f"render (acquire, encode, submit, present): p50 {ms(pct(rd, 0.5))} p99 {ms(pct(rd, 0.99))} p99.9 {ms(pct(rd, 0.999))} max {ms(pct(rd, 1.0))} ms");
+        let worst: List<(i64, usize)> = [];
+        for (i, w) in works.enumerate() { worst.push((w, i)); }
+        worst.sort_by_key(|t: (i64, usize)| -t.0);
+        for (w, i) in worst[0:5] {
+            let gcd = if i > 0 { in_frame[i] - in_frame[i - 1] } else { 0 };
+            println(f"slow frame {i}: work {ms(w)} ms, render {ms(renders[i])} ms, gc pauses since last frame {ms(gcd)} ms");
+        }
+        if sum < 0.0 || assets.len() == 0 { println(""); }
+    }
+}
