@@ -19,7 +19,7 @@ aarch64-unknown-linux-gnu.
 
 ## Usage
 
-```nabi
+```nabi ignore
 let gpu = webgpu::Instance::new();
 let surface = try gpu.create_surface(ref window);          // an sdl::Window
 let adapter = try gpu.request_adapter(ref surface);

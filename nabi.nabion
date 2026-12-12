@@ -13,6 +13,6 @@ Package {
         "sdl": Dep::path("../sdl"),
     },
     native: {
-        "wgpu-native": Dep::native(url: "native/wgpu-native.nabion", sha256: "397e7295a2a9cfc67d83c7137be9379db5d12ad0fc7c22f27c5d1b96d50ef782"),
+        "wgpu-native": Dep::native(url: "native/wgpu-native.nabion", sha256: "359c8894d0130b5cbec5fa889ea08fe35b52ab34e49f647ef57c03d9a1f0f2b9"),
     },
 }
