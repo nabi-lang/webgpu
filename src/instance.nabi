@@ -1,11 +1,11 @@
 //! The instance, adapters, and requesting a device.
 
-use bare::ffi::Handle;
-use bare::ptr::{CPtr, addr_of};
 use pkg::device::Device;
 use pkg::surface::Surface;
 use pkg::sys;
 use pkg::text::{none_view, read};
+use bare::ffi::Handle;
+use bare::ptr::{CPtr, addr_of};
 
 /// A WebGPU call that failed, with wgpu's message.
 #[derive(Debug, Error, PartialEq)]

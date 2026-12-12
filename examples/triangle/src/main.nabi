@@ -101,7 +101,7 @@ fn ms(ns: i64) -> str { f"{ns as f64 / 1000000.0:.3}" }
 fn main() throws {
     let opt = options();
     using ctx = try sdl::init(sdl::INIT_VIDEO | sdl::INIT_GAMEPAD),
-          window = try sdl::Window::new("nabi triangle", 960, 640, sdl::WINDOW_RESIZABLE | sdl::WINDOW_HIGH_PIXEL_DENSITY) {
+    window = try sdl::Window::new("nabi triangle", 960, 640, sdl::WINDOW_RESIZABLE | sdl::WINDOW_HIGH_PIXEL_DENSITY) {
         println(f"sdl {sdl::platform()}, flags {ctx.flags()}");
         window.raise();
         let gpu = webgpu::Instance::new();

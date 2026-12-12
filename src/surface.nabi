@@ -1,9 +1,9 @@
 //! Surfaces: a window's swap chain, its textures, and views of them.
 
-use bare::ptr::{CPtr, ConstPtr, addr_of};
 use pkg::device::Device;
 use pkg::instance::{Adapter, GpuError, Instance};
 use pkg::sys;
+use bare::ptr::{CPtr, ConstPtr, addr_of};
 
 pub type TextureFormat = sys::WGPUTextureFormat;
 

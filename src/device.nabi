@@ -1,12 +1,12 @@
 //! The device and what it makes: queues, buffers, shader modules, bind
 //! groups.
 
-use bare::gc;
-use bare::mem::size_of;
-use bare::ptr::{CPtr, addr_of};
 use pkg::pipeline::BindGroupLayout;
 use pkg::sys;
 use pkg::text::{none_view, view};
+use bare::gc;
+use bare::mem::size_of;
+use bare::ptr::{CPtr, addr_of};
 
 pub const BUFFER_VERTEX: u64 = sys::WGPUBufferUsage_Vertex;
 pub const BUFFER_INDEX: u64 = sys::WGPUBufferUsage_Index;

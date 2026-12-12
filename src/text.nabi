@@ -1,7 +1,7 @@
 //! `WGPUStringView` to and from `str`.
 
-use bare::ptr::{CPtr, ConstPtr};
 use pkg::sys::WGPUStringView;
+use bare::ptr::{CPtr, ConstPtr};
 
 /// A view of `s` for one call: valid while the caller holds `s`.
 pub(pkg) fn view(s: str) -> WGPUStringView {

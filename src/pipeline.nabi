@@ -1,10 +1,10 @@
 //! Render pipelines.
 
-use bare::ptr::{CPtr, addr_of};
 use pkg::device::{Device, ShaderModule};
 use pkg::surface::TextureFormat;
 use pkg::sys;
 use pkg::text::view;
+use bare::ptr::{CPtr, addr_of};
 
 /// The layout of one bind group of a pipeline.
 pub struct BindGroupLayout {

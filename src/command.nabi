@@ -1,11 +1,11 @@
 //! Recording commands: encoders, render passes, command buffers.
 
-use bare::ptr::{CPtr, addr_of};
 use pkg::device::BindGroup;
 use pkg::pipeline::RenderPipeline;
 use pkg::surface::TextureView;
 use pkg::sys;
 use pkg::text::none_view;
+use bare::ptr::{CPtr, addr_of};
 
 /// A color, linear 0..1 components.
 #[derive(Clone, Copy, Debug, PartialEq)]
