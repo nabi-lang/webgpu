@@ -55,6 +55,6 @@ for p in crates:
         with open(path, encoding="utf-8", errors="replace") as h:
             lines.append(h.read().rstrip())
         lines.append("")
-with open(out, "w") as h:
+with open(out, "w", newline="\n") as h:
     h.write("\n".join(lines) + "\n")
 print(f"{out}: {len(crates)} crates")

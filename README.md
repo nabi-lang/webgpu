@@ -12,10 +12,10 @@ the safe layer covers what a frame of drawing needs.
 nabi add webgpu sdl
 ```
 
-Needs Nabi 0.2 or later. The wgpu-native shared library comes with the
+Needs Nabi 0.2.2 or later. The wgpu-native shared library comes with the
 package (a native archive per target) and is copied next to your
 executable. Targets: aarch64-apple-darwin, x86_64-unknown-linux-gnu,
-aarch64-unknown-linux-gnu.
+aarch64-unknown-linux-gnu, x86_64-pc-windows-msvc.
 
 ## Usage
 
@@ -68,7 +68,9 @@ move and tint, allocates garbage every frame, paces the collector with
 
 `tools/bindgen.sh` writes `src/sys.nabi` and `src/wgpu.nabi` from
 `include/webgpu` (`CHECK=1` checks the output is the same for the Linux
-targets). `tools/native.sh` builds wgpu-native from source for this host
+targets, and for Windows given `UCRT`). C enums are Nabi enums, except
+the ones wgpu.h adds values to (`WGPUSType`, `WGPUTextureFormat`,
+`WGPUFeatureName` and a few more), which stay integers. `tools/native.sh` builds wgpu-native from source for this host
 and packs the native archive in `native/`, with its licenses and the
 crate notices `tools/notices.py` writes.
 
