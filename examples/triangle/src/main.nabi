@@ -200,7 +200,7 @@ fn main() throws {
                     },
                     g: sdl::GamepadRemoved => println(f"input: gamepad {g.id} removed"),
                     b: sdl::GamepadButton => if b.down {
-                        println(f"input: gamepad {b.id} button {b.button}");
+                        println(f"input: gamepad {b.id} button {b.button:?}");
                         if b.button == sdl::BUTTON_SOUTH { clear = (clear + 1) % 4; }
                         if b.button == sdl::BUTTON_EAST { spin = -spin; }
                     },
