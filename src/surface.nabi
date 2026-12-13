@@ -7,12 +7,15 @@ use bare::ptr::{CPtr, ConstPtr, addr_of};
 
 pub type TextureFormat = sys::WGPUTextureFormat;
 
+/// How frames reach the screen (`PRESENT_*`).
+pub type PresentMode = sys::WGPUPresentMode;
+
 /// Wait for vertical blank (always supported).
-pub const PRESENT_FIFO: u32 = sys::WGPUPresentMode_Fifo;
+pub const PRESENT_FIFO: PresentMode = sys::WGPUPresentMode_Fifo;
 /// Do not wait: may tear.
-pub const PRESENT_IMMEDIATE: u32 = sys::WGPUPresentMode_Immediate;
+pub const PRESENT_IMMEDIATE: PresentMode = sys::WGPUPresentMode_Immediate;
 /// Do not wait, replace the queued frame.
-pub const PRESENT_MAILBOX: u32 = sys::WGPUPresentMode_Mailbox;
+pub const PRESENT_MAILBOX: PresentMode = sys::WGPUPresentMode_Mailbox;
 
 /// What a surface draws into, without SDL.
 pub enum SurfaceSource {
@@ -107,7 +110,7 @@ impl Surface {
 
     /// Set the swap chain up: `width` x `height` pixels of `format`,
     /// presented by `present_mode` (`PRESENT_*`).
-    pub fn configure(self, ref device: Device, format: TextureFormat, width: u32, height: u32, present_mode: u32) {
+    pub fn configure(self, ref device: Device, format: TextureFormat, width: u32, height: u32, present_mode: PresentMode) {
         let config = sys::WGPUSurfaceConfiguration {
             nextInChain: CPtr::null(),
             device: device.raw(),

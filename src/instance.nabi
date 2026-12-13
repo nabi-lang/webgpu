@@ -89,7 +89,7 @@ extern "C" fn on_adapter(status: sys::WGPURequestAdapterStatus, adapter: sys::WG
     if status == sys::WGPURequestAdapterStatus_Success {
         out.push(adapter);
     } else {
-        out.push(f"status {status}: {read(message)}");
+        out.push(f"status {status:?}: {read(message)}");
     }
 }
 
@@ -100,23 +100,23 @@ pub struct AdapterInfo {
     pub architecture: str;
     pub device: str;
     pub description: str;
-    /// `sys::WGPUBackendType_*`; `backend_name` names it.
-    pub backend: u32;
+    /// `backend_name` names it.
+    pub backend: sys::WGPUBackendType;
     pub vendor_id: u32;
     pub device_id: u32;
 }
 
 /// "Metal", "Vulkan", "D3D12", ...
-pub fn backend_name(backend: u32) -> str {
+pub fn backend_name(backend: sys::WGPUBackendType) -> str {
     match backend {
-        b if b == sys::WGPUBackendType_Null => "Null",
-        b if b == sys::WGPUBackendType_WebGPU => "WebGPU",
-        b if b == sys::WGPUBackendType_D3D11 => "D3D11",
-        b if b == sys::WGPUBackendType_D3D12 => "D3D12",
-        b if b == sys::WGPUBackendType_Metal => "Metal",
-        b if b == sys::WGPUBackendType_Vulkan => "Vulkan",
-        b if b == sys::WGPUBackendType_OpenGL => "OpenGL",
-        b if b == sys::WGPUBackendType_OpenGLES => "OpenGLES",
+        sys::WGPUBackendType::WGPUBackendType_Null => "Null",
+        sys::WGPUBackendType::WGPUBackendType_WebGPU => "WebGPU",
+        sys::WGPUBackendType::WGPUBackendType_D3D11 => "D3D11",
+        sys::WGPUBackendType::WGPUBackendType_D3D12 => "D3D12",
+        sys::WGPUBackendType::WGPUBackendType_Metal => "Metal",
+        sys::WGPUBackendType::WGPUBackendType_Vulkan => "Vulkan",
+        sys::WGPUBackendType::WGPUBackendType_OpenGL => "OpenGL",
+        sys::WGPUBackendType::WGPUBackendType_OpenGLES => "OpenGLES",
         _ => "unknown",
     }
 }
@@ -140,8 +140,8 @@ impl Adapter {
             architecture: none_view(),
             device: none_view(),
             description: none_view(),
-            backendType: 0,
-            adapterType: 0,
+            backendType: sys::WGPUBackendType_Undefined,
+            adapterType: sys::WGPUAdapterType_Unknown,
             vendorID: 0,
             deviceID: 0,
             subgroupMinSize: 0,
@@ -165,13 +165,25 @@ impl Adapter {
     /// no `ErrorScope` catches go to stderr.
     pub fn request_device(self) throws (GpuError) -> Device {
         let desc = sys::WGPUDeviceDescriptor {
+            nextInChain: CPtr::null(),
+            label: none_view(),
+            requiredFeatureCount: 0,
+            requiredFeatures: CPtr::null(),
+            requiredLimits: CPtr::null(),
+            defaultQueue: sys::WGPU_QUEUE_DESCRIPTOR_INIT,
+            deviceLostCallbackInfo: sys::WGPUDeviceLostCallbackInfo {
+                nextInChain: CPtr::null(),
+                mode: sys::WGPUCallbackMode_AllowProcessEvents,
+                callback: none,
+                userdata1: CPtr::null(),
+                userdata2: CPtr::null(),
+            },
             uncapturedErrorCallbackInfo: sys::WGPUUncapturedErrorCallbackInfo {
                 nextInChain: CPtr::null(),
                 callback: on_error,
                 userdata1: CPtr::null(),
                 userdata2: CPtr::null(),
             },
-            ..sys::WGPU_DEVICE_DESCRIPTOR_INIT
         };
         let out: List<sys::WGPUDevice | str> = [];
         let h = Handle::new(out);
@@ -203,10 +215,10 @@ extern "C" fn on_device(status: sys::WGPURequestDeviceStatus, device: sys::WGPUD
     if status == sys::WGPURequestDeviceStatus_Success {
         out.push(device);
     } else {
-        out.push(f"status {status}: {read(message)}");
+        out.push(f"status {status:?}: {read(message)}");
     }
 }
 
 extern "C" fn on_error(_device: CPtr<sys::WGPUDevice>, kind: sys::WGPUErrorType, message: sys::WGPUStringView, _ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
-    eprintln(f"webgpu: uncaptured error {kind}: {read(message)}");
+    eprintln(f"webgpu: uncaptured error {kind:?}: {read(message)}");
 }

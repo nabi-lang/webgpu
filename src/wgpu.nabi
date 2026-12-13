@@ -86,14 +86,24 @@ pub const WGPUNativeFeature_AccelerationStructureBindingArray: WGPUNativeFeature
 pub const WGPUNativeFeature_MemoryDecorationCoherent: WGPUNativeFeature = 196671;
 pub const WGPUNativeFeature_MemoryDecorationVolatile: WGPUNativeFeature = 196672;
 pub const WGPUNativeFeature_Force32: WGPUNativeFeature = 2147483647;
-pub type WGPULogLevel = c_uint;
-pub const WGPULogLevel_Off: WGPULogLevel = 0;
-pub const WGPULogLevel_Error: WGPULogLevel = 1;
-pub const WGPULogLevel_Warn: WGPULogLevel = 2;
-pub const WGPULogLevel_Info: WGPULogLevel = 3;
-pub const WGPULogLevel_Debug: WGPULogLevel = 4;
-pub const WGPULogLevel_Trace: WGPULogLevel = 5;
-pub const WGPULogLevel_Force32: WGPULogLevel = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPULogLevel {
+    WGPULogLevel_Off = 0,
+    WGPULogLevel_Error = 1,
+    WGPULogLevel_Warn = 2,
+    WGPULogLevel_Info = 3,
+    WGPULogLevel_Debug = 4,
+    WGPULogLevel_Trace = 5,
+    WGPULogLevel_Force32 = 2147483647,
+}
+pub const WGPULogLevel_Off: WGPULogLevel = WGPULogLevel::WGPULogLevel_Off;
+pub const WGPULogLevel_Error: WGPULogLevel = WGPULogLevel::WGPULogLevel_Error;
+pub const WGPULogLevel_Warn: WGPULogLevel = WGPULogLevel::WGPULogLevel_Warn;
+pub const WGPULogLevel_Info: WGPULogLevel = WGPULogLevel::WGPULogLevel_Info;
+pub const WGPULogLevel_Debug: WGPULogLevel = WGPULogLevel::WGPULogLevel_Debug;
+pub const WGPULogLevel_Trace: WGPULogLevel = WGPULogLevel::WGPULogLevel_Trace;
+pub const WGPULogLevel_Force32: WGPULogLevel = WGPULogLevel::WGPULogLevel_Force32;
 pub type WGPUInstanceBackend = WGPUFlags;
 pub const WGPUInstanceBackend_All: WGPUInstanceBackend = 0;
 pub const WGPUInstanceBackend_Vulkan: WGPUInstanceBackend = 1;
@@ -118,52 +128,109 @@ pub const WGPUInstanceFlag_Debugging: WGPUInstanceFlag = 33554432;
 pub const WGPUInstanceFlag_AdvancedDebugging: WGPUInstanceFlag = 67108864;
 pub const WGPUInstanceFlag_WithEnv: WGPUInstanceFlag = 134217728;
 pub const WGPUInstanceFlag_Force32: WGPUInstanceFlag = 2147483647;
-pub type WGPUDx12Compiler = c_uint;
-pub const WGPUDx12Compiler_Undefined: WGPUDx12Compiler = 0;
-pub const WGPUDx12Compiler_Fxc: WGPUDx12Compiler = 1;
-pub const WGPUDx12Compiler_Dxc: WGPUDx12Compiler = 2;
-pub const WGPUDx12Compiler_Force32: WGPUDx12Compiler = 2147483647;
-pub type WGPUGles3MinorVersion = c_uint;
-pub const WGPUGles3MinorVersion_Automatic: WGPUGles3MinorVersion = 0;
-pub const WGPUGles3MinorVersion_Version0: WGPUGles3MinorVersion = 1;
-pub const WGPUGles3MinorVersion_Version1: WGPUGles3MinorVersion = 2;
-pub const WGPUGles3MinorVersion_Version2: WGPUGles3MinorVersion = 3;
-pub const WGPUGles3MinorVersion_Force32: WGPUGles3MinorVersion = 2147483647;
-pub type WGPUPipelineStatisticName = c_uint;
-pub const WGPUPipelineStatisticName_VertexShaderInvocations: WGPUPipelineStatisticName = 0;
-pub const WGPUPipelineStatisticName_ClipperInvocations: WGPUPipelineStatisticName = 1;
-pub const WGPUPipelineStatisticName_ClipperPrimitivesOut: WGPUPipelineStatisticName = 2;
-pub const WGPUPipelineStatisticName_FragmentShaderInvocations: WGPUPipelineStatisticName = 3;
-pub const WGPUPipelineStatisticName_ComputeShaderInvocations: WGPUPipelineStatisticName = 4;
-pub const WGPUPipelineStatisticName_Force32: WGPUPipelineStatisticName = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUDx12Compiler {
+    WGPUDx12Compiler_Undefined = 0,
+    WGPUDx12Compiler_Fxc = 1,
+    WGPUDx12Compiler_Dxc = 2,
+    WGPUDx12Compiler_Force32 = 2147483647,
+}
+pub const WGPUDx12Compiler_Undefined: WGPUDx12Compiler = WGPUDx12Compiler::WGPUDx12Compiler_Undefined;
+pub const WGPUDx12Compiler_Fxc: WGPUDx12Compiler = WGPUDx12Compiler::WGPUDx12Compiler_Fxc;
+pub const WGPUDx12Compiler_Dxc: WGPUDx12Compiler = WGPUDx12Compiler::WGPUDx12Compiler_Dxc;
+pub const WGPUDx12Compiler_Force32: WGPUDx12Compiler = WGPUDx12Compiler::WGPUDx12Compiler_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUGles3MinorVersion {
+    WGPUGles3MinorVersion_Automatic = 0,
+    WGPUGles3MinorVersion_Version0 = 1,
+    WGPUGles3MinorVersion_Version1 = 2,
+    WGPUGles3MinorVersion_Version2 = 3,
+    WGPUGles3MinorVersion_Force32 = 2147483647,
+}
+pub const WGPUGles3MinorVersion_Automatic: WGPUGles3MinorVersion = WGPUGles3MinorVersion::WGPUGles3MinorVersion_Automatic;
+pub const WGPUGles3MinorVersion_Version0: WGPUGles3MinorVersion = WGPUGles3MinorVersion::WGPUGles3MinorVersion_Version0;
+pub const WGPUGles3MinorVersion_Version1: WGPUGles3MinorVersion = WGPUGles3MinorVersion::WGPUGles3MinorVersion_Version1;
+pub const WGPUGles3MinorVersion_Version2: WGPUGles3MinorVersion = WGPUGles3MinorVersion::WGPUGles3MinorVersion_Version2;
+pub const WGPUGles3MinorVersion_Force32: WGPUGles3MinorVersion = WGPUGles3MinorVersion::WGPUGles3MinorVersion_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPipelineStatisticName {
+    WGPUPipelineStatisticName_VertexShaderInvocations = 0,
+    WGPUPipelineStatisticName_ClipperInvocations = 1,
+    WGPUPipelineStatisticName_ClipperPrimitivesOut = 2,
+    WGPUPipelineStatisticName_FragmentShaderInvocations = 3,
+    WGPUPipelineStatisticName_ComputeShaderInvocations = 4,
+    WGPUPipelineStatisticName_Force32 = 2147483647,
+}
+pub const WGPUPipelineStatisticName_VertexShaderInvocations: WGPUPipelineStatisticName = WGPUPipelineStatisticName::WGPUPipelineStatisticName_VertexShaderInvocations;
+pub const WGPUPipelineStatisticName_ClipperInvocations: WGPUPipelineStatisticName = WGPUPipelineStatisticName::WGPUPipelineStatisticName_ClipperInvocations;
+pub const WGPUPipelineStatisticName_ClipperPrimitivesOut: WGPUPipelineStatisticName = WGPUPipelineStatisticName::WGPUPipelineStatisticName_ClipperPrimitivesOut;
+pub const WGPUPipelineStatisticName_FragmentShaderInvocations: WGPUPipelineStatisticName = WGPUPipelineStatisticName::WGPUPipelineStatisticName_FragmentShaderInvocations;
+pub const WGPUPipelineStatisticName_ComputeShaderInvocations: WGPUPipelineStatisticName = WGPUPipelineStatisticName::WGPUPipelineStatisticName_ComputeShaderInvocations;
+pub const WGPUPipelineStatisticName_Force32: WGPUPipelineStatisticName = WGPUPipelineStatisticName::WGPUPipelineStatisticName_Force32;
 pub type WGPUNativeQueryType = c_uint;
 pub const WGPUNativeQueryType_PipelineStatistics: WGPUNativeQueryType = 196608;
 pub const WGPUNativeQueryType_Force32: WGPUNativeQueryType = 2147483647;
-pub type WGPUDxcMaxShaderModel = c_uint;
-pub const WGPUDxcMaxShaderModel_V6_0: WGPUDxcMaxShaderModel = 0;
-pub const WGPUDxcMaxShaderModel_V6_1: WGPUDxcMaxShaderModel = 1;
-pub const WGPUDxcMaxShaderModel_V6_2: WGPUDxcMaxShaderModel = 2;
-pub const WGPUDxcMaxShaderModel_V6_3: WGPUDxcMaxShaderModel = 3;
-pub const WGPUDxcMaxShaderModel_V6_4: WGPUDxcMaxShaderModel = 4;
-pub const WGPUDxcMaxShaderModel_V6_5: WGPUDxcMaxShaderModel = 5;
-pub const WGPUDxcMaxShaderModel_V6_6: WGPUDxcMaxShaderModel = 6;
-pub const WGPUDxcMaxShaderModel_V6_7: WGPUDxcMaxShaderModel = 7;
-pub const WGPUDxcMaxShaderModel_Force32: WGPUDxcMaxShaderModel = 2147483647;
-pub type WGPUGLFenceBehaviour = c_uint;
-pub const WGPUGLFenceBehaviour_Normal: WGPUGLFenceBehaviour = 0;
-pub const WGPUGLFenceBehaviour_AutoFinish: WGPUGLFenceBehaviour = 1;
-pub const WGPUGLFenceBehaviour_Force32: WGPUGLFenceBehaviour = 2147483647;
-pub type WGPUDx12SwapchainKind = c_uint;
-pub const WGPUDx12SwapchainKind_Undefined: WGPUDx12SwapchainKind = 0;
-pub const WGPUDx12SwapchainKind_DxgiFromHwnd: WGPUDx12SwapchainKind = 1;
-pub const WGPUDx12SwapchainKind_DxgiFromVisual: WGPUDx12SwapchainKind = 2;
-pub const WGPUDx12SwapchainKind_Force32: WGPUDx12SwapchainKind = 2147483647;
-pub type WGPUNativeDisplayHandleType = c_uint;
-pub const WGPUNativeDisplayHandleType_None: WGPUNativeDisplayHandleType = 0;
-pub const WGPUNativeDisplayHandleType_Xlib: WGPUNativeDisplayHandleType = 1;
-pub const WGPUNativeDisplayHandleType_Xcb: WGPUNativeDisplayHandleType = 2;
-pub const WGPUNativeDisplayHandleType_Wayland: WGPUNativeDisplayHandleType = 3;
-pub const WGPUNativeDisplayHandleType_Force32: WGPUNativeDisplayHandleType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUDxcMaxShaderModel {
+    WGPUDxcMaxShaderModel_V6_0 = 0,
+    WGPUDxcMaxShaderModel_V6_1 = 1,
+    WGPUDxcMaxShaderModel_V6_2 = 2,
+    WGPUDxcMaxShaderModel_V6_3 = 3,
+    WGPUDxcMaxShaderModel_V6_4 = 4,
+    WGPUDxcMaxShaderModel_V6_5 = 5,
+    WGPUDxcMaxShaderModel_V6_6 = 6,
+    WGPUDxcMaxShaderModel_V6_7 = 7,
+    WGPUDxcMaxShaderModel_Force32 = 2147483647,
+}
+pub const WGPUDxcMaxShaderModel_V6_0: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_0;
+pub const WGPUDxcMaxShaderModel_V6_1: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_1;
+pub const WGPUDxcMaxShaderModel_V6_2: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_2;
+pub const WGPUDxcMaxShaderModel_V6_3: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_3;
+pub const WGPUDxcMaxShaderModel_V6_4: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_4;
+pub const WGPUDxcMaxShaderModel_V6_5: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_5;
+pub const WGPUDxcMaxShaderModel_V6_6: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_6;
+pub const WGPUDxcMaxShaderModel_V6_7: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_V6_7;
+pub const WGPUDxcMaxShaderModel_Force32: WGPUDxcMaxShaderModel = WGPUDxcMaxShaderModel::WGPUDxcMaxShaderModel_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUGLFenceBehaviour {
+    WGPUGLFenceBehaviour_Normal = 0,
+    WGPUGLFenceBehaviour_AutoFinish = 1,
+    WGPUGLFenceBehaviour_Force32 = 2147483647,
+}
+pub const WGPUGLFenceBehaviour_Normal: WGPUGLFenceBehaviour = WGPUGLFenceBehaviour::WGPUGLFenceBehaviour_Normal;
+pub const WGPUGLFenceBehaviour_AutoFinish: WGPUGLFenceBehaviour = WGPUGLFenceBehaviour::WGPUGLFenceBehaviour_AutoFinish;
+pub const WGPUGLFenceBehaviour_Force32: WGPUGLFenceBehaviour = WGPUGLFenceBehaviour::WGPUGLFenceBehaviour_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUDx12SwapchainKind {
+    WGPUDx12SwapchainKind_Undefined = 0,
+    WGPUDx12SwapchainKind_DxgiFromHwnd = 1,
+    WGPUDx12SwapchainKind_DxgiFromVisual = 2,
+    WGPUDx12SwapchainKind_Force32 = 2147483647,
+}
+pub const WGPUDx12SwapchainKind_Undefined: WGPUDx12SwapchainKind = WGPUDx12SwapchainKind::WGPUDx12SwapchainKind_Undefined;
+pub const WGPUDx12SwapchainKind_DxgiFromHwnd: WGPUDx12SwapchainKind = WGPUDx12SwapchainKind::WGPUDx12SwapchainKind_DxgiFromHwnd;
+pub const WGPUDx12SwapchainKind_DxgiFromVisual: WGPUDx12SwapchainKind = WGPUDx12SwapchainKind::WGPUDx12SwapchainKind_DxgiFromVisual;
+pub const WGPUDx12SwapchainKind_Force32: WGPUDx12SwapchainKind = WGPUDx12SwapchainKind::WGPUDx12SwapchainKind_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUNativeDisplayHandleType {
+    WGPUNativeDisplayHandleType_None = 0,
+    WGPUNativeDisplayHandleType_Xlib = 1,
+    WGPUNativeDisplayHandleType_Xcb = 2,
+    WGPUNativeDisplayHandleType_Wayland = 3,
+    WGPUNativeDisplayHandleType_Force32 = 2147483647,
+}
+pub const WGPUNativeDisplayHandleType_None: WGPUNativeDisplayHandleType = WGPUNativeDisplayHandleType::WGPUNativeDisplayHandleType_None;
+pub const WGPUNativeDisplayHandleType_Xlib: WGPUNativeDisplayHandleType = WGPUNativeDisplayHandleType::WGPUNativeDisplayHandleType_Xlib;
+pub const WGPUNativeDisplayHandleType_Xcb: WGPUNativeDisplayHandleType = WGPUNativeDisplayHandleType::WGPUNativeDisplayHandleType_Xcb;
+pub const WGPUNativeDisplayHandleType_Wayland: WGPUNativeDisplayHandleType = WGPUNativeDisplayHandleType::WGPUNativeDisplayHandleType_Wayland;
+pub const WGPUNativeDisplayHandleType_Force32: WGPUNativeDisplayHandleType = WGPUNativeDisplayHandleType::WGPUNativeDisplayHandleType_Force32;
 #[repr(C)]
 pub struct WGPUXlibDisplayHandle {
     pub display: CPtr<c_void>;
@@ -297,10 +364,16 @@ pub struct WGPUSurfaceSourceSwapChainPanel {
     pub chain: WGPUChainedStruct;
     pub panelNative: CPtr<c_void>;
 }
-pub type WGPUPolygonMode = c_uint;
-pub const WGPUPolygonMode_Fill: WGPUPolygonMode = 0;
-pub const WGPUPolygonMode_Line: WGPUPolygonMode = 1;
-pub const WGPUPolygonMode_Point: WGPUPolygonMode = 2;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPolygonMode {
+    WGPUPolygonMode_Fill = 0,
+    WGPUPolygonMode_Line = 1,
+    WGPUPolygonMode_Point = 2,
+}
+pub const WGPUPolygonMode_Fill: WGPUPolygonMode = WGPUPolygonMode::WGPUPolygonMode_Fill;
+pub const WGPUPolygonMode_Line: WGPUPolygonMode = WGPUPolygonMode::WGPUPolygonMode_Line;
+pub const WGPUPolygonMode_Point: WGPUPolygonMode = WGPUPolygonMode::WGPUPolygonMode_Point;
 #[repr(C)]
 pub struct WGPUPrimitiveStateExtras {
     pub chain: WGPUChainedStruct;
@@ -329,13 +402,22 @@ pub const WGPUShaderRuntimeChecks_MeshShaderPrimitiveIndicesClamp: WGPUShaderRun
 pub type WGPUNativeAddressMode = c_uint;
 pub const WGPUNativeAddressMode_ClampToBorder: WGPUNativeAddressMode = 4;
 pub const WGPUNativeAddressMode_Force32: WGPUNativeAddressMode = 2147483647;
-pub type WGPUSamplerBorderColor = c_uint;
-pub const WGPUSamplerBorderColor_Undefined: WGPUSamplerBorderColor = 0;
-pub const WGPUSamplerBorderColor_TransparentBlack: WGPUSamplerBorderColor = 1;
-pub const WGPUSamplerBorderColor_OpaqueBlack: WGPUSamplerBorderColor = 2;
-pub const WGPUSamplerBorderColor_OpaqueWhite: WGPUSamplerBorderColor = 3;
-pub const WGPUSamplerBorderColor_Zero: WGPUSamplerBorderColor = 4;
-pub const WGPUSamplerBorderColor_Force32: WGPUSamplerBorderColor = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUSamplerBorderColor {
+    WGPUSamplerBorderColor_Undefined = 0,
+    WGPUSamplerBorderColor_TransparentBlack = 1,
+    WGPUSamplerBorderColor_OpaqueBlack = 2,
+    WGPUSamplerBorderColor_OpaqueWhite = 3,
+    WGPUSamplerBorderColor_Zero = 4,
+    WGPUSamplerBorderColor_Force32 = 2147483647,
+}
+pub const WGPUSamplerBorderColor_Undefined: WGPUSamplerBorderColor = WGPUSamplerBorderColor::WGPUSamplerBorderColor_Undefined;
+pub const WGPUSamplerBorderColor_TransparentBlack: WGPUSamplerBorderColor = WGPUSamplerBorderColor::WGPUSamplerBorderColor_TransparentBlack;
+pub const WGPUSamplerBorderColor_OpaqueBlack: WGPUSamplerBorderColor = WGPUSamplerBorderColor::WGPUSamplerBorderColor_OpaqueBlack;
+pub const WGPUSamplerBorderColor_OpaqueWhite: WGPUSamplerBorderColor = WGPUSamplerBorderColor::WGPUSamplerBorderColor_OpaqueWhite;
+pub const WGPUSamplerBorderColor_Zero: WGPUSamplerBorderColor = WGPUSamplerBorderColor::WGPUSamplerBorderColor_Zero;
+pub const WGPUSamplerBorderColor_Force32: WGPUSamplerBorderColor = WGPUSamplerBorderColor::WGPUSamplerBorderColor_Force32;
 #[repr(C)]
 pub struct WGPUSamplerDescriptorExtras {
     pub chain: WGPUChainedStruct;

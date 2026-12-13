@@ -20,96 +20,30 @@ pub const WGPU_STRING_VIEW_INIT: WGPUStringView = WGPUStringView {
     data: CPtr::null(),
     length: 18446744073709551615,
 };
-pub const WGPU_BUFFER_MAP_CALLBACK_INFO_INIT: WGPUBufferMapCallbackInfo = WGPUBufferMapCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_COMPILATION_INFO_CALLBACK_INFO_INIT: WGPUCompilationInfoCallbackInfo = WGPUCompilationInfoCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_CREATE_COMPUTE_PIPELINE_ASYNC_CALLBACK_INFO_INIT: WGPUCreateComputePipelineAsyncCallbackInfo = WGPUCreateComputePipelineAsyncCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_CREATE_RENDER_PIPELINE_ASYNC_CALLBACK_INFO_INIT: WGPUCreateRenderPipelineAsyncCallbackInfo = WGPUCreateRenderPipelineAsyncCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_DEVICE_LOST_CALLBACK_INFO_INIT: WGPUDeviceLostCallbackInfo = WGPUDeviceLostCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_POP_ERROR_SCOPE_CALLBACK_INFO_INIT: WGPUPopErrorScopeCallbackInfo = WGPUPopErrorScopeCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_QUEUE_WORK_DONE_CALLBACK_INFO_INIT: WGPUQueueWorkDoneCallbackInfo = WGPUQueueWorkDoneCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT: WGPURequestAdapterCallbackInfo = WGPURequestAdapterCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
-pub const WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT: WGPURequestDeviceCallbackInfo = WGPURequestDeviceCallbackInfo {
-    nextInChain: CPtr::null(),
-    mode: 0,
-    callback: none,
-    userdata1: CPtr::null(),
-    userdata2: CPtr::null(),
-};
+// skipped macro `WGPU_BUFFER_MAP_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_COMPILATION_INFO_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_CREATE_COMPUTE_PIPELINE_ASYNC_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_CREATE_RENDER_PIPELINE_ASYNC_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_DEVICE_LOST_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_POP_ERROR_SCOPE_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_QUEUE_WORK_DONE_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_REQUEST_ADAPTER_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
+// skipped macro `WGPU_REQUEST_DEVICE_CALLBACK_INFO_INIT`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
 pub const WGPU_UNCAPTURED_ERROR_CALLBACK_INFO_INIT: WGPUUncapturedErrorCallbackInfo = WGPUUncapturedErrorCallbackInfo {
     nextInChain: CPtr::null(),
     callback: none,
     userdata1: CPtr::null(),
     userdata2: CPtr::null(),
 };
-pub const WGPU_ADAPTER_INFO_INIT: WGPUAdapterInfo = WGPUAdapterInfo {
-    nextInChain: CPtr::null(),
-    vendor: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
-    architecture: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
-    device: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
-    description: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
-    backendType: 0,
-    adapterType: 0,
-    vendorID: 0,
-    deviceID: 0,
-    subgroupMinSize: 0,
-    subgroupMaxSize: 0,
-};
+// skipped macro `WGPU_ADAPTER_INFO_INIT`: field `adapterType`: 0 is no value of enum `WGPUAdapterType`
 pub const WGPU_BLEND_COMPONENT_INIT: WGPUBlendComponent = WGPUBlendComponent {
-    operation: 0,
-    srcFactor: 0,
-    dstFactor: 0,
+    operation: WGPUBlendOperation::WGPUBlendOperation_Undefined,
+    srcFactor: WGPUBlendFactor::WGPUBlendFactor_Undefined,
+    dstFactor: WGPUBlendFactor::WGPUBlendFactor_Undefined,
 };
 pub const WGPU_BUFFER_BINDING_LAYOUT_INIT: WGPUBufferBindingLayout = WGPUBufferBindingLayout {
     nextInChain: CPtr::null(),
-    type_: 1,
+    type_: WGPUBufferBindingType::WGPUBufferBindingType_Undefined,
     hasDynamicOffset: 0,
     minBindingSize: 0,
 };
@@ -141,15 +75,7 @@ pub const WGPU_COMPATIBILITY_MODE_LIMITS_INIT: WGPUCompatibilityModeLimits = WGP
     maxStorageBuffersInFragmentStage: 4294967295,
     maxStorageTexturesInFragmentStage: 4294967295,
 };
-pub const WGPU_COMPILATION_MESSAGE_INIT: WGPUCompilationMessage = WGPUCompilationMessage {
-    nextInChain: CPtr::null(),
-    message: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
-    type_: 0,
-    lineNum: 0,
-    linePos: 0,
-    offset: 0,
-    length: 0,
-};
+// skipped macro `WGPU_COMPILATION_MESSAGE_INIT`: field `type_`: 0 is no value of enum `WGPUCompilationMessageType`
 pub const WGPU_CONSTANT_ENTRY_INIT: WGPUConstantEntry = WGPUConstantEntry {
     nextInChain: CPtr::null(),
     key: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
@@ -200,10 +126,10 @@ pub const WGPU_PIPELINE_LAYOUT_DESCRIPTOR_INIT: WGPUPipelineLayoutDescriptor = W
 };
 pub const WGPU_PRIMITIVE_STATE_INIT: WGPUPrimitiveState = WGPUPrimitiveState {
     nextInChain: CPtr::null(),
-    topology: 0,
-    stripIndexFormat: 0,
-    frontFace: 0,
-    cullMode: 0,
+    topology: WGPUPrimitiveTopology::WGPUPrimitiveTopology_Undefined,
+    stripIndexFormat: WGPUIndexFormat::WGPUIndexFormat_Undefined,
+    frontFace: WGPUFrontFace::WGPUFrontFace_Undefined,
+    cullMode: WGPUCullMode::WGPUCullMode_Undefined,
     unclippedDepth: 0,
 };
 pub const WGPU_QUERY_SET_DESCRIPTOR_INIT: WGPUQuerySetDescriptor = WGPUQuerySetDescriptor {
@@ -233,12 +159,12 @@ pub const WGPU_RENDER_BUNDLE_ENCODER_DESCRIPTOR_INIT: WGPURenderBundleEncoderDes
 pub const WGPU_RENDER_PASS_DEPTH_STENCIL_ATTACHMENT_INIT: WGPURenderPassDepthStencilAttachment = WGPURenderPassDepthStencilAttachment {
     nextInChain: CPtr::null(),
     view: CPtr::null(),
-    depthLoadOp: 0,
-    depthStoreOp: 0,
+    depthLoadOp: WGPULoadOp::WGPULoadOp_Undefined,
+    depthStoreOp: WGPUStoreOp::WGPUStoreOp_Undefined,
     depthClearValue: f32::NAN,
     depthReadOnly: 0,
-    stencilLoadOp: 0,
-    stencilStoreOp: 0,
+    stencilLoadOp: WGPULoadOp::WGPULoadOp_Undefined,
+    stencilStoreOp: WGPUStoreOp::WGPUStoreOp_Undefined,
     stencilClearValue: 0,
     stencilReadOnly: 0,
 };
@@ -252,7 +178,7 @@ pub const WGPU_REQUEST_ADAPTER_WEBXR_OPTIONS_INIT: WGPURequestAdapterWebXROption
 };
 pub const WGPU_SAMPLER_BINDING_LAYOUT_INIT: WGPUSamplerBindingLayout = WGPUSamplerBindingLayout {
     nextInChain: CPtr::null(),
-    type_: 1,
+    type_: WGPUSamplerBindingType::WGPUSamplerBindingType_Undefined,
 };
 pub const WGPU_SAMPLER_DESCRIPTOR_INIT: WGPUSamplerDescriptor = WGPUSamplerDescriptor {
     nextInChain: CPtr::null(),
@@ -260,12 +186,12 @@ pub const WGPU_SAMPLER_DESCRIPTOR_INIT: WGPUSamplerDescriptor = WGPUSamplerDescr
     addressModeU: 0,
     addressModeV: 0,
     addressModeW: 0,
-    magFilter: 0,
-    minFilter: 0,
-    mipmapFilter: 0,
+    magFilter: WGPUFilterMode::WGPUFilterMode_Undefined,
+    minFilter: WGPUFilterMode::WGPUFilterMode_Undefined,
+    mipmapFilter: WGPUMipmapFilterMode::WGPUMipmapFilterMode_Undefined,
     lodMinClamp: 0.0,
     lodMaxClamp: 32.0,
-    compare: 0,
+    compare: WGPUCompareFunction::WGPUCompareFunction_Undefined,
     maxAnisotropy: 1,
 };
 pub const WGPU_SHADER_SOURCE_SPIRV_INIT: WGPUShaderSourceSPIRV = WGPUShaderSourceSPIRV {
@@ -278,16 +204,16 @@ pub const WGPU_SHADER_SOURCE_WGSL_INIT: WGPUShaderSourceWGSL = WGPUShaderSourceW
     code: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
 };
 pub const WGPU_STENCIL_FACE_STATE_INIT: WGPUStencilFaceState = WGPUStencilFaceState {
-    compare: 0,
-    failOp: 0,
-    depthFailOp: 0,
-    passOp: 0,
+    compare: WGPUCompareFunction::WGPUCompareFunction_Undefined,
+    failOp: WGPUStencilOperation::WGPUStencilOperation_Undefined,
+    depthFailOp: WGPUStencilOperation::WGPUStencilOperation_Undefined,
+    passOp: WGPUStencilOperation::WGPUStencilOperation_Undefined,
 };
 pub const WGPU_STORAGE_TEXTURE_BINDING_LAYOUT_INIT: WGPUStorageTextureBindingLayout = WGPUStorageTextureBindingLayout {
     nextInChain: CPtr::null(),
-    access: 1,
+    access: WGPUStorageTextureAccess::WGPUStorageTextureAccess_Undefined,
     format: 0,
-    viewDimension: 0,
+    viewDimension: WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined,
 };
 pub const WGPU_SUPPORTED_FEATURES_INIT: WGPUSupportedFeatures = WGPUSupportedFeatures {
     featureCount: 0,
@@ -311,11 +237,7 @@ pub const WGPU_SURFACE_CAPABILITIES_INIT: WGPUSurfaceCapabilities = WGPUSurfaceC
     alphaModeCount: 0,
     alphaModes: CPtr::null(),
 };
-pub const WGPU_SURFACE_COLOR_MANAGEMENT_INIT: WGPUSurfaceColorManagement = WGPUSurfaceColorManagement {
-    chain: WGPUChainedStruct { next: CPtr::null(), sType: 10 },
-    colorSpace: 0,
-    toneMappingMode: 0,
-};
+// skipped macro `WGPU_SURFACE_COLOR_MANAGEMENT_INIT`: field `colorSpace`: 0 is no value of enum `WGPUPredefinedColorSpace`
 pub const WGPU_SURFACE_CONFIGURATION_INIT: WGPUSurfaceConfiguration = WGPUSurfaceConfiguration {
     nextInChain: CPtr::null(),
     device: CPtr::null(),
@@ -325,8 +247,8 @@ pub const WGPU_SURFACE_CONFIGURATION_INIT: WGPUSurfaceConfiguration = WGPUSurfac
     height: 0,
     viewFormatCount: 0,
     viewFormats: CPtr::null(),
-    alphaMode: 0,
-    presentMode: 0,
+    alphaMode: WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Auto,
+    presentMode: WGPUPresentMode::WGPUPresentMode_Undefined,
 };
 pub const WGPU_SURFACE_SOURCE_ANDROID_NATIVE_WINDOW_INIT: WGPUSurfaceSourceAndroidNativeWindow = WGPUSurfaceSourceAndroidNativeWindow {
     chain: WGPUChainedStruct { next: CPtr::null(), sType: 8 },
@@ -368,26 +290,21 @@ pub const WGPU_TEXEL_COPY_BUFFER_LAYOUT_INIT: WGPUTexelCopyBufferLayout = WGPUTe
 };
 pub const WGPU_TEXTURE_BINDING_LAYOUT_INIT: WGPUTextureBindingLayout = WGPUTextureBindingLayout {
     nextInChain: CPtr::null(),
-    sampleType: 1,
-    viewDimension: 0,
+    sampleType: WGPUTextureSampleType::WGPUTextureSampleType_Undefined,
+    viewDimension: WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined,
     multisampled: 0,
 };
 pub const WGPU_TEXTURE_BINDING_VIEW_DIMENSION_INIT: WGPUTextureBindingViewDimension = WGPUTextureBindingViewDimension {
     chain: WGPUChainedStruct { next: CPtr::null(), sType: 16 },
-    textureBindingViewDimension: 0,
+    textureBindingViewDimension: WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined,
 };
 pub const WGPU_TEXTURE_COMPONENT_SWIZZLE_INIT: WGPUTextureComponentSwizzle = WGPUTextureComponentSwizzle {
-    r: 0,
-    g: 0,
-    b: 0,
-    a: 0,
+    r: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined,
+    g: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined,
+    b: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined,
+    a: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined,
 };
-pub const WGPU_VERTEX_ATTRIBUTE_INIT: WGPUVertexAttribute = WGPUVertexAttribute {
-    nextInChain: CPtr::null(),
-    format: 0,
-    offset: 0,
-    shaderLocation: 0,
-};
+// skipped macro `WGPU_VERTEX_ATTRIBUTE_INIT`: field `format`: 0 is no value of enum `WGPUVertexFormat`
 pub const WGPU_BIND_GROUP_ENTRY_INIT: WGPUBindGroupEntry = WGPUBindGroupEntry {
     nextInChain: CPtr::null(),
     binding: 0,
@@ -402,14 +319,14 @@ pub const WGPU_BIND_GROUP_LAYOUT_ENTRY_INIT: WGPUBindGroupLayoutEntry = WGPUBind
     binding: 0,
     visibility: 0,
     bindingArraySize: 0,
-    buffer: WGPUBufferBindingLayout { nextInChain: CPtr::null(), type_: 0, hasDynamicOffset: 0, minBindingSize: 0 },
-    sampler: WGPUSamplerBindingLayout { nextInChain: CPtr::null(), type_: 0 },
-    texture: WGPUTextureBindingLayout { nextInChain: CPtr::null(), sampleType: 0, viewDimension: 0, multisampled: 0 },
-    storageTexture: WGPUStorageTextureBindingLayout { nextInChain: CPtr::null(), access: 0, format: 0, viewDimension: 0 },
+    buffer: WGPUBufferBindingLayout { nextInChain: CPtr::null(), type_: WGPUBufferBindingType::WGPUBufferBindingType_BindingNotUsed, hasDynamicOffset: 0, minBindingSize: 0 },
+    sampler: WGPUSamplerBindingLayout { nextInChain: CPtr::null(), type_: WGPUSamplerBindingType::WGPUSamplerBindingType_BindingNotUsed },
+    texture: WGPUTextureBindingLayout { nextInChain: CPtr::null(), sampleType: WGPUTextureSampleType::WGPUTextureSampleType_BindingNotUsed, viewDimension: WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined, multisampled: 0 },
+    storageTexture: WGPUStorageTextureBindingLayout { nextInChain: CPtr::null(), access: WGPUStorageTextureAccess::WGPUStorageTextureAccess_BindingNotUsed, format: 0, viewDimension: WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined },
 };
 pub const WGPU_BLEND_STATE_INIT: WGPUBlendState = WGPUBlendState {
-    color: WGPUBlendComponent { operation: 0, srcFactor: 0, dstFactor: 0 },
-    alpha: WGPUBlendComponent { operation: 0, srcFactor: 0, dstFactor: 0 },
+    color: WGPUBlendComponent { operation: WGPUBlendOperation::WGPUBlendOperation_Undefined, srcFactor: WGPUBlendFactor::WGPUBlendFactor_Undefined, dstFactor: WGPUBlendFactor::WGPUBlendFactor_Undefined },
+    alpha: WGPUBlendComponent { operation: WGPUBlendOperation::WGPUBlendOperation_Undefined, srcFactor: WGPUBlendFactor::WGPUBlendFactor_Undefined, dstFactor: WGPUBlendFactor::WGPUBlendFactor_Undefined },
 };
 pub const WGPU_COMPILATION_INFO_INIT: WGPUCompilationInfo = WGPUCompilationInfo {
     nextInChain: CPtr::null(),
@@ -431,10 +348,10 @@ pub const WGPU_COMPUTE_STATE_INIT: WGPUComputeState = WGPUComputeState {
 pub const WGPU_DEPTH_STENCIL_STATE_INIT: WGPUDepthStencilState = WGPUDepthStencilState {
     nextInChain: CPtr::null(),
     format: 0,
-    depthWriteEnabled: 2,
-    depthCompare: 0,
-    stencilFront: WGPUStencilFaceState { compare: 0, failOp: 0, depthFailOp: 0, passOp: 0 },
-    stencilBack: WGPUStencilFaceState { compare: 0, failOp: 0, depthFailOp: 0, passOp: 0 },
+    depthWriteEnabled: WGPUOptionalBool::WGPUOptionalBool_Undefined,
+    depthCompare: WGPUCompareFunction::WGPUCompareFunction_Undefined,
+    stencilFront: WGPUStencilFaceState { compare: WGPUCompareFunction::WGPUCompareFunction_Undefined, failOp: WGPUStencilOperation::WGPUStencilOperation_Undefined, depthFailOp: WGPUStencilOperation::WGPUStencilOperation_Undefined, passOp: WGPUStencilOperation::WGPUStencilOperation_Undefined },
+    stencilBack: WGPUStencilFaceState { compare: WGPUCompareFunction::WGPUCompareFunction_Undefined, failOp: WGPUStencilOperation::WGPUStencilOperation_Undefined, depthFailOp: WGPUStencilOperation::WGPUStencilOperation_Undefined, passOp: WGPUStencilOperation::WGPUStencilOperation_Undefined },
     stencilReadMask: 4294967295,
     stencilWriteMask: 4294967295,
     depthBias: 0,
@@ -491,16 +408,16 @@ pub const WGPU_RENDER_PASS_COLOR_ATTACHMENT_INIT: WGPURenderPassColorAttachment 
     view: CPtr::null(),
     depthSlice: 4294967295,
     resolveTarget: CPtr::null(),
-    loadOp: 0,
-    storeOp: 0,
+    loadOp: WGPULoadOp::WGPULoadOp_Undefined,
+    storeOp: WGPUStoreOp::WGPUStoreOp_Undefined,
     clearValue: WGPUColor { r: 0.0, g: 0.0, b: 0.0, a: 0.0 },
 };
 pub const WGPU_REQUEST_ADAPTER_OPTIONS_INIT: WGPURequestAdapterOptions = WGPURequestAdapterOptions {
     nextInChain: CPtr::null(),
-    featureLevel: 0,
-    powerPreference: 0,
+    featureLevel: WGPUFeatureLevel::WGPUFeatureLevel_Undefined,
+    powerPreference: WGPUPowerPreference::WGPUPowerPreference_Undefined,
     forceFallbackAdapter: 0,
-    backendType: 0,
+    backendType: WGPUBackendType::WGPUBackendType_Undefined,
     compatibleSurface: CPtr::null(),
 };
 pub const WGPU_SHADER_MODULE_DESCRIPTOR_INIT: WGPUShaderModuleDescriptor = WGPUShaderModuleDescriptor {
@@ -519,17 +436,17 @@ pub const WGPU_TEXEL_COPY_TEXTURE_INFO_INIT: WGPUTexelCopyTextureInfo = WGPUTexe
     texture: CPtr::null(),
     mipLevel: 0,
     origin: WGPUOrigin3D { x: 0, y: 0, z: 0 },
-    aspect: 0,
+    aspect: WGPUTextureAspect::WGPUTextureAspect_Undefined,
 };
 pub const WGPU_TEXTURE_COMPONENT_SWIZZLE_DESCRIPTOR_INIT: WGPUTextureComponentSwizzleDescriptor = WGPUTextureComponentSwizzleDescriptor {
     chain: WGPUChainedStruct { next: CPtr::null(), sType: 12 },
-    swizzle: WGPUTextureComponentSwizzle { r: 0, g: 0, b: 0, a: 0 },
+    swizzle: WGPUTextureComponentSwizzle { r: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined, g: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined, b: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined, a: WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined },
 };
 pub const WGPU_TEXTURE_DESCRIPTOR_INIT: WGPUTextureDescriptor = WGPUTextureDescriptor {
     nextInChain: CPtr::null(),
     label: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
     usage: 0,
-    dimension: 0,
+    dimension: WGPUTextureDimension::WGPUTextureDimension_Undefined,
     size: WGPUExtent3D { width: 0, height: 1, depthOrArrayLayers: 1 },
     format: 0,
     mipLevelCount: 1,
@@ -539,7 +456,7 @@ pub const WGPU_TEXTURE_DESCRIPTOR_INIT: WGPUTextureDescriptor = WGPUTextureDescr
 };
 pub const WGPU_VERTEX_BUFFER_LAYOUT_INIT: WGPUVertexBufferLayout = WGPUVertexBufferLayout {
     nextInChain: CPtr::null(),
-    stepMode: 0,
+    stepMode: WGPUVertexStepMode::WGPUVertexStepMode_Undefined,
     arrayStride: 0,
     attributeCount: 0,
     attributes: CPtr::null(),
@@ -569,16 +486,7 @@ pub const WGPU_COMPUTE_PIPELINE_DESCRIPTOR_INIT: WGPUComputePipelineDescriptor =
     layout: CPtr::null(),
     compute: WGPUComputeState { nextInChain: CPtr::null(), module: CPtr::null(), entryPoint: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 }, constantCount: 0, constants: CPtr::null() },
 };
-pub const WGPU_DEVICE_DESCRIPTOR_INIT: WGPUDeviceDescriptor = WGPUDeviceDescriptor {
-    nextInChain: CPtr::null(),
-    label: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
-    requiredFeatureCount: 0,
-    requiredFeatures: CPtr::null(),
-    requiredLimits: CPtr::null(),
-    defaultQueue: WGPUQueueDescriptor { nextInChain: CPtr::null(), label: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 } },
-    deviceLostCallbackInfo: WGPUDeviceLostCallbackInfo { nextInChain: CPtr::null(), mode: 0, callback: none, userdata1: CPtr::null(), userdata2: CPtr::null() },
-    uncapturedErrorCallbackInfo: WGPUUncapturedErrorCallbackInfo { nextInChain: CPtr::null(), callback: none, userdata1: CPtr::null(), userdata2: CPtr::null() },
-};
+// skipped macro `WGPU_DEVICE_DESCRIPTOR_INIT`: field `deviceLostCallbackInfo`: field `mode`: 0 is no value of enum `WGPUCallbackMode`
 pub const WGPU_RENDER_PASS_DESCRIPTOR_INIT: WGPURenderPassDescriptor = WGPURenderPassDescriptor {
     nextInChain: CPtr::null(),
     label: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
@@ -592,12 +500,12 @@ pub const WGPU_TEXTURE_VIEW_DESCRIPTOR_INIT: WGPUTextureViewDescriptor = WGPUTex
     nextInChain: CPtr::null(),
     label: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
     format: 0,
-    dimension: 0,
+    dimension: WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined,
     baseMipLevel: 0,
     mipLevelCount: 4294967295,
     baseArrayLayer: 0,
     arrayLayerCount: 4294967295,
-    aspect: 0,
+    aspect: WGPUTextureAspect::WGPUTextureAspect_Undefined,
     usage: 0,
 };
 pub const WGPU_VERTEX_STATE_INIT: WGPUVertexState = WGPUVertexState {
@@ -623,7 +531,7 @@ pub const WGPU_RENDER_PIPELINE_DESCRIPTOR_INIT: WGPURenderPipelineDescriptor = W
     label: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 },
     layout: CPtr::null(),
     vertex: WGPUVertexState { nextInChain: CPtr::null(), module: CPtr::null(), entryPoint: WGPUStringView { data: CPtr::null(), length: 18446744073709551615 }, constantCount: 0, constants: CPtr::null(), bufferCount: 0, buffers: CPtr::null() },
-    primitive: WGPUPrimitiveState { nextInChain: CPtr::null(), topology: 0, stripIndexFormat: 0, frontFace: 0, cullMode: 0, unclippedDepth: 0 },
+    primitive: WGPUPrimitiveState { nextInChain: CPtr::null(), topology: WGPUPrimitiveTopology::WGPUPrimitiveTopology_Undefined, stripIndexFormat: WGPUIndexFormat::WGPUIndexFormat_Undefined, frontFace: WGPUFrontFace::WGPUFrontFace_Undefined, cullMode: WGPUCullMode::WGPUCullMode_Undefined, unclippedDepth: 0 },
     depthStencil: CPtr::null(),
     multisample: WGPUMultisampleState { nextInChain: CPtr::null(), count: 1, mask: 4294967295, alphaToCoverageEnabled: 0 },
     fragment: CPtr::null(),
@@ -646,17 +554,32 @@ pub struct WGPUChainedStruct {
     pub next: CPtr<WGPUChainedStruct>;
     pub sType: WGPUSType;
 }
-pub type WGPUCallbackMode = c_uint;
-pub const WGPUCallbackMode_WaitAnyOnly: WGPUCallbackMode = 1;
-pub const WGPUCallbackMode_AllowProcessEvents: WGPUCallbackMode = 2;
-pub const WGPUCallbackMode_AllowSpontaneous: WGPUCallbackMode = 3;
-pub const WGPUCallbackMode_Force32: WGPUCallbackMode = 2147483647;
-pub type WGPUMapAsyncStatus = c_uint;
-pub const WGPUMapAsyncStatus_Success: WGPUMapAsyncStatus = 1;
-pub const WGPUMapAsyncStatus_CallbackCancelled: WGPUMapAsyncStatus = 2;
-pub const WGPUMapAsyncStatus_Error: WGPUMapAsyncStatus = 3;
-pub const WGPUMapAsyncStatus_Aborted: WGPUMapAsyncStatus = 4;
-pub const WGPUMapAsyncStatus_Force32: WGPUMapAsyncStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCallbackMode {
+    WGPUCallbackMode_WaitAnyOnly = 1,
+    WGPUCallbackMode_AllowProcessEvents = 2,
+    WGPUCallbackMode_AllowSpontaneous = 3,
+    WGPUCallbackMode_Force32 = 2147483647,
+}
+pub const WGPUCallbackMode_WaitAnyOnly: WGPUCallbackMode = WGPUCallbackMode::WGPUCallbackMode_WaitAnyOnly;
+pub const WGPUCallbackMode_AllowProcessEvents: WGPUCallbackMode = WGPUCallbackMode::WGPUCallbackMode_AllowProcessEvents;
+pub const WGPUCallbackMode_AllowSpontaneous: WGPUCallbackMode = WGPUCallbackMode::WGPUCallbackMode_AllowSpontaneous;
+pub const WGPUCallbackMode_Force32: WGPUCallbackMode = WGPUCallbackMode::WGPUCallbackMode_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUMapAsyncStatus {
+    WGPUMapAsyncStatus_Success = 1,
+    WGPUMapAsyncStatus_CallbackCancelled = 2,
+    WGPUMapAsyncStatus_Error = 3,
+    WGPUMapAsyncStatus_Aborted = 4,
+    WGPUMapAsyncStatus_Force32 = 2147483647,
+}
+pub const WGPUMapAsyncStatus_Success: WGPUMapAsyncStatus = WGPUMapAsyncStatus::WGPUMapAsyncStatus_Success;
+pub const WGPUMapAsyncStatus_CallbackCancelled: WGPUMapAsyncStatus = WGPUMapAsyncStatus::WGPUMapAsyncStatus_CallbackCancelled;
+pub const WGPUMapAsyncStatus_Error: WGPUMapAsyncStatus = WGPUMapAsyncStatus::WGPUMapAsyncStatus_Error;
+pub const WGPUMapAsyncStatus_Aborted: WGPUMapAsyncStatus = WGPUMapAsyncStatus::WGPUMapAsyncStatus_Aborted;
+pub const WGPUMapAsyncStatus_Force32: WGPUMapAsyncStatus = WGPUMapAsyncStatus::WGPUMapAsyncStatus_Force32;
 pub type WGPUBufferMapCallback = unsafe extern "C" fn(WGPUMapAsyncStatus, WGPUStringView, CPtr<c_void>, CPtr<c_void>) | none;
 #[repr(C)]
 pub struct WGPUCompilationInfoCallbackInfo {
@@ -666,10 +589,16 @@ pub struct WGPUCompilationInfoCallbackInfo {
     pub userdata1: CPtr<c_void>;
     pub userdata2: CPtr<c_void>;
 }
-pub type WGPUCompilationInfoRequestStatus = c_uint;
-pub const WGPUCompilationInfoRequestStatus_Success: WGPUCompilationInfoRequestStatus = 1;
-pub const WGPUCompilationInfoRequestStatus_CallbackCancelled: WGPUCompilationInfoRequestStatus = 2;
-pub const WGPUCompilationInfoRequestStatus_Force32: WGPUCompilationInfoRequestStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCompilationInfoRequestStatus {
+    WGPUCompilationInfoRequestStatus_Success = 1,
+    WGPUCompilationInfoRequestStatus_CallbackCancelled = 2,
+    WGPUCompilationInfoRequestStatus_Force32 = 2147483647,
+}
+pub const WGPUCompilationInfoRequestStatus_Success: WGPUCompilationInfoRequestStatus = WGPUCompilationInfoRequestStatus::WGPUCompilationInfoRequestStatus_Success;
+pub const WGPUCompilationInfoRequestStatus_CallbackCancelled: WGPUCompilationInfoRequestStatus = WGPUCompilationInfoRequestStatus::WGPUCompilationInfoRequestStatus_CallbackCancelled;
+pub const WGPUCompilationInfoRequestStatus_Force32: WGPUCompilationInfoRequestStatus = WGPUCompilationInfoRequestStatus::WGPUCompilationInfoRequestStatus_Force32;
 #[repr(C)]
 pub struct WGPUCompilationInfo {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -685,12 +614,20 @@ pub struct WGPUCreateComputePipelineAsyncCallbackInfo {
     pub userdata1: CPtr<c_void>;
     pub userdata2: CPtr<c_void>;
 }
-pub type WGPUCreatePipelineAsyncStatus = c_uint;
-pub const WGPUCreatePipelineAsyncStatus_Success: WGPUCreatePipelineAsyncStatus = 1;
-pub const WGPUCreatePipelineAsyncStatus_CallbackCancelled: WGPUCreatePipelineAsyncStatus = 2;
-pub const WGPUCreatePipelineAsyncStatus_ValidationError: WGPUCreatePipelineAsyncStatus = 3;
-pub const WGPUCreatePipelineAsyncStatus_InternalError: WGPUCreatePipelineAsyncStatus = 4;
-pub const WGPUCreatePipelineAsyncStatus_Force32: WGPUCreatePipelineAsyncStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCreatePipelineAsyncStatus {
+    WGPUCreatePipelineAsyncStatus_Success = 1,
+    WGPUCreatePipelineAsyncStatus_CallbackCancelled = 2,
+    WGPUCreatePipelineAsyncStatus_ValidationError = 3,
+    WGPUCreatePipelineAsyncStatus_InternalError = 4,
+    WGPUCreatePipelineAsyncStatus_Force32 = 2147483647,
+}
+pub const WGPUCreatePipelineAsyncStatus_Success: WGPUCreatePipelineAsyncStatus = WGPUCreatePipelineAsyncStatus::WGPUCreatePipelineAsyncStatus_Success;
+pub const WGPUCreatePipelineAsyncStatus_CallbackCancelled: WGPUCreatePipelineAsyncStatus = WGPUCreatePipelineAsyncStatus::WGPUCreatePipelineAsyncStatus_CallbackCancelled;
+pub const WGPUCreatePipelineAsyncStatus_ValidationError: WGPUCreatePipelineAsyncStatus = WGPUCreatePipelineAsyncStatus::WGPUCreatePipelineAsyncStatus_ValidationError;
+pub const WGPUCreatePipelineAsyncStatus_InternalError: WGPUCreatePipelineAsyncStatus = WGPUCreatePipelineAsyncStatus::WGPUCreatePipelineAsyncStatus_InternalError;
+pub const WGPUCreatePipelineAsyncStatus_Force32: WGPUCreatePipelineAsyncStatus = WGPUCreatePipelineAsyncStatus::WGPUCreatePipelineAsyncStatus_Force32;
 /// Opaque: declared, not defined.
 pub struct WGPUComputePipelineImpl;
 pub type WGPUComputePipeline = CPtr<WGPUComputePipelineImpl>;
@@ -718,12 +655,20 @@ pub struct WGPUDeviceLostCallbackInfo {
 /// Opaque: declared, not defined.
 pub struct WGPUDeviceImpl;
 pub type WGPUDevice = CPtr<WGPUDeviceImpl>;
-pub type WGPUDeviceLostReason = c_uint;
-pub const WGPUDeviceLostReason_Unknown: WGPUDeviceLostReason = 1;
-pub const WGPUDeviceLostReason_Destroyed: WGPUDeviceLostReason = 2;
-pub const WGPUDeviceLostReason_CallbackCancelled: WGPUDeviceLostReason = 3;
-pub const WGPUDeviceLostReason_FailedCreation: WGPUDeviceLostReason = 4;
-pub const WGPUDeviceLostReason_Force32: WGPUDeviceLostReason = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUDeviceLostReason {
+    WGPUDeviceLostReason_Unknown = 1,
+    WGPUDeviceLostReason_Destroyed = 2,
+    WGPUDeviceLostReason_CallbackCancelled = 3,
+    WGPUDeviceLostReason_FailedCreation = 4,
+    WGPUDeviceLostReason_Force32 = 2147483647,
+}
+pub const WGPUDeviceLostReason_Unknown: WGPUDeviceLostReason = WGPUDeviceLostReason::WGPUDeviceLostReason_Unknown;
+pub const WGPUDeviceLostReason_Destroyed: WGPUDeviceLostReason = WGPUDeviceLostReason::WGPUDeviceLostReason_Destroyed;
+pub const WGPUDeviceLostReason_CallbackCancelled: WGPUDeviceLostReason = WGPUDeviceLostReason::WGPUDeviceLostReason_CallbackCancelled;
+pub const WGPUDeviceLostReason_FailedCreation: WGPUDeviceLostReason = WGPUDeviceLostReason::WGPUDeviceLostReason_FailedCreation;
+pub const WGPUDeviceLostReason_Force32: WGPUDeviceLostReason = WGPUDeviceLostReason::WGPUDeviceLostReason_Force32;
 pub type WGPUDeviceLostCallback = unsafe extern "C" fn(CPtr<WGPUDevice>, WGPUDeviceLostReason, WGPUStringView, CPtr<c_void>, CPtr<c_void>) | none;
 #[repr(C)]
 pub struct WGPUPopErrorScopeCallbackInfo {
@@ -733,18 +678,34 @@ pub struct WGPUPopErrorScopeCallbackInfo {
     pub userdata1: CPtr<c_void>;
     pub userdata2: CPtr<c_void>;
 }
-pub type WGPUPopErrorScopeStatus = c_uint;
-pub const WGPUPopErrorScopeStatus_Success: WGPUPopErrorScopeStatus = 1;
-pub const WGPUPopErrorScopeStatus_CallbackCancelled: WGPUPopErrorScopeStatus = 2;
-pub const WGPUPopErrorScopeStatus_Error: WGPUPopErrorScopeStatus = 3;
-pub const WGPUPopErrorScopeStatus_Force32: WGPUPopErrorScopeStatus = 2147483647;
-pub type WGPUErrorType = c_uint;
-pub const WGPUErrorType_NoError: WGPUErrorType = 1;
-pub const WGPUErrorType_Validation: WGPUErrorType = 2;
-pub const WGPUErrorType_OutOfMemory: WGPUErrorType = 3;
-pub const WGPUErrorType_Internal: WGPUErrorType = 4;
-pub const WGPUErrorType_Unknown: WGPUErrorType = 5;
-pub const WGPUErrorType_Force32: WGPUErrorType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPopErrorScopeStatus {
+    WGPUPopErrorScopeStatus_Success = 1,
+    WGPUPopErrorScopeStatus_CallbackCancelled = 2,
+    WGPUPopErrorScopeStatus_Error = 3,
+    WGPUPopErrorScopeStatus_Force32 = 2147483647,
+}
+pub const WGPUPopErrorScopeStatus_Success: WGPUPopErrorScopeStatus = WGPUPopErrorScopeStatus::WGPUPopErrorScopeStatus_Success;
+pub const WGPUPopErrorScopeStatus_CallbackCancelled: WGPUPopErrorScopeStatus = WGPUPopErrorScopeStatus::WGPUPopErrorScopeStatus_CallbackCancelled;
+pub const WGPUPopErrorScopeStatus_Error: WGPUPopErrorScopeStatus = WGPUPopErrorScopeStatus::WGPUPopErrorScopeStatus_Error;
+pub const WGPUPopErrorScopeStatus_Force32: WGPUPopErrorScopeStatus = WGPUPopErrorScopeStatus::WGPUPopErrorScopeStatus_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUErrorType {
+    WGPUErrorType_NoError = 1,
+    WGPUErrorType_Validation = 2,
+    WGPUErrorType_OutOfMemory = 3,
+    WGPUErrorType_Internal = 4,
+    WGPUErrorType_Unknown = 5,
+    WGPUErrorType_Force32 = 2147483647,
+}
+pub const WGPUErrorType_NoError: WGPUErrorType = WGPUErrorType::WGPUErrorType_NoError;
+pub const WGPUErrorType_Validation: WGPUErrorType = WGPUErrorType::WGPUErrorType_Validation;
+pub const WGPUErrorType_OutOfMemory: WGPUErrorType = WGPUErrorType::WGPUErrorType_OutOfMemory;
+pub const WGPUErrorType_Internal: WGPUErrorType = WGPUErrorType::WGPUErrorType_Internal;
+pub const WGPUErrorType_Unknown: WGPUErrorType = WGPUErrorType::WGPUErrorType_Unknown;
+pub const WGPUErrorType_Force32: WGPUErrorType = WGPUErrorType::WGPUErrorType_Force32;
 pub type WGPUPopErrorScopeCallback = unsafe extern "C" fn(WGPUPopErrorScopeStatus, WGPUErrorType, WGPUStringView, CPtr<c_void>, CPtr<c_void>) | none;
 #[repr(C)]
 pub struct WGPUQueueWorkDoneCallbackInfo {
@@ -754,11 +715,18 @@ pub struct WGPUQueueWorkDoneCallbackInfo {
     pub userdata1: CPtr<c_void>;
     pub userdata2: CPtr<c_void>;
 }
-pub type WGPUQueueWorkDoneStatus = c_uint;
-pub const WGPUQueueWorkDoneStatus_Success: WGPUQueueWorkDoneStatus = 1;
-pub const WGPUQueueWorkDoneStatus_CallbackCancelled: WGPUQueueWorkDoneStatus = 2;
-pub const WGPUQueueWorkDoneStatus_Error: WGPUQueueWorkDoneStatus = 3;
-pub const WGPUQueueWorkDoneStatus_Force32: WGPUQueueWorkDoneStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUQueueWorkDoneStatus {
+    WGPUQueueWorkDoneStatus_Success = 1,
+    WGPUQueueWorkDoneStatus_CallbackCancelled = 2,
+    WGPUQueueWorkDoneStatus_Error = 3,
+    WGPUQueueWorkDoneStatus_Force32 = 2147483647,
+}
+pub const WGPUQueueWorkDoneStatus_Success: WGPUQueueWorkDoneStatus = WGPUQueueWorkDoneStatus::WGPUQueueWorkDoneStatus_Success;
+pub const WGPUQueueWorkDoneStatus_CallbackCancelled: WGPUQueueWorkDoneStatus = WGPUQueueWorkDoneStatus::WGPUQueueWorkDoneStatus_CallbackCancelled;
+pub const WGPUQueueWorkDoneStatus_Error: WGPUQueueWorkDoneStatus = WGPUQueueWorkDoneStatus::WGPUQueueWorkDoneStatus_Error;
+pub const WGPUQueueWorkDoneStatus_Force32: WGPUQueueWorkDoneStatus = WGPUQueueWorkDoneStatus::WGPUQueueWorkDoneStatus_Force32;
 pub type WGPUQueueWorkDoneCallback = unsafe extern "C" fn(WGPUQueueWorkDoneStatus, WGPUStringView, CPtr<c_void>, CPtr<c_void>) | none;
 #[repr(C)]
 pub struct WGPURequestAdapterCallbackInfo {
@@ -768,12 +736,20 @@ pub struct WGPURequestAdapterCallbackInfo {
     pub userdata1: CPtr<c_void>;
     pub userdata2: CPtr<c_void>;
 }
-pub type WGPURequestAdapterStatus = c_uint;
-pub const WGPURequestAdapterStatus_Success: WGPURequestAdapterStatus = 1;
-pub const WGPURequestAdapterStatus_CallbackCancelled: WGPURequestAdapterStatus = 2;
-pub const WGPURequestAdapterStatus_Unavailable: WGPURequestAdapterStatus = 3;
-pub const WGPURequestAdapterStatus_Error: WGPURequestAdapterStatus = 4;
-pub const WGPURequestAdapterStatus_Force32: WGPURequestAdapterStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPURequestAdapterStatus {
+    WGPURequestAdapterStatus_Success = 1,
+    WGPURequestAdapterStatus_CallbackCancelled = 2,
+    WGPURequestAdapterStatus_Unavailable = 3,
+    WGPURequestAdapterStatus_Error = 4,
+    WGPURequestAdapterStatus_Force32 = 2147483647,
+}
+pub const WGPURequestAdapterStatus_Success: WGPURequestAdapterStatus = WGPURequestAdapterStatus::WGPURequestAdapterStatus_Success;
+pub const WGPURequestAdapterStatus_CallbackCancelled: WGPURequestAdapterStatus = WGPURequestAdapterStatus::WGPURequestAdapterStatus_CallbackCancelled;
+pub const WGPURequestAdapterStatus_Unavailable: WGPURequestAdapterStatus = WGPURequestAdapterStatus::WGPURequestAdapterStatus_Unavailable;
+pub const WGPURequestAdapterStatus_Error: WGPURequestAdapterStatus = WGPURequestAdapterStatus::WGPURequestAdapterStatus_Error;
+pub const WGPURequestAdapterStatus_Force32: WGPURequestAdapterStatus = WGPURequestAdapterStatus::WGPURequestAdapterStatus_Force32;
 /// Opaque: declared, not defined.
 pub struct WGPUAdapterImpl;
 pub type WGPUAdapter = CPtr<WGPUAdapterImpl>;
@@ -786,11 +762,18 @@ pub struct WGPURequestDeviceCallbackInfo {
     pub userdata1: CPtr<c_void>;
     pub userdata2: CPtr<c_void>;
 }
-pub type WGPURequestDeviceStatus = c_uint;
-pub const WGPURequestDeviceStatus_Success: WGPURequestDeviceStatus = 1;
-pub const WGPURequestDeviceStatus_CallbackCancelled: WGPURequestDeviceStatus = 2;
-pub const WGPURequestDeviceStatus_Error: WGPURequestDeviceStatus = 3;
-pub const WGPURequestDeviceStatus_Force32: WGPURequestDeviceStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPURequestDeviceStatus {
+    WGPURequestDeviceStatus_Success = 1,
+    WGPURequestDeviceStatus_CallbackCancelled = 2,
+    WGPURequestDeviceStatus_Error = 3,
+    WGPURequestDeviceStatus_Force32 = 2147483647,
+}
+pub const WGPURequestDeviceStatus_Success: WGPURequestDeviceStatus = WGPURequestDeviceStatus::WGPURequestDeviceStatus_Success;
+pub const WGPURequestDeviceStatus_CallbackCancelled: WGPURequestDeviceStatus = WGPURequestDeviceStatus::WGPURequestDeviceStatus_CallbackCancelled;
+pub const WGPURequestDeviceStatus_Error: WGPURequestDeviceStatus = WGPURequestDeviceStatus::WGPURequestDeviceStatus_Error;
+pub const WGPURequestDeviceStatus_Force32: WGPURequestDeviceStatus = WGPURequestDeviceStatus::WGPURequestDeviceStatus_Force32;
 pub type WGPURequestDeviceCallback = unsafe extern "C" fn(WGPURequestDeviceStatus, WGPUDevice, WGPUStringView, CPtr<c_void>, CPtr<c_void>) | none;
 #[repr(C)]
 pub struct WGPUUncapturedErrorCallbackInfo {
@@ -814,57 +797,110 @@ pub struct WGPUAdapterInfo {
     pub subgroupMinSize: u32;
     pub subgroupMaxSize: u32;
 }
-pub type WGPUBackendType = c_uint;
-pub const WGPUBackendType_Undefined: WGPUBackendType = 0;
-pub const WGPUBackendType_Null: WGPUBackendType = 1;
-pub const WGPUBackendType_WebGPU: WGPUBackendType = 2;
-pub const WGPUBackendType_D3D11: WGPUBackendType = 3;
-pub const WGPUBackendType_D3D12: WGPUBackendType = 4;
-pub const WGPUBackendType_Metal: WGPUBackendType = 5;
-pub const WGPUBackendType_Vulkan: WGPUBackendType = 6;
-pub const WGPUBackendType_OpenGL: WGPUBackendType = 7;
-pub const WGPUBackendType_OpenGLES: WGPUBackendType = 8;
-pub const WGPUBackendType_Force32: WGPUBackendType = 2147483647;
-pub type WGPUAdapterType = c_uint;
-pub const WGPUAdapterType_DiscreteGPU: WGPUAdapterType = 1;
-pub const WGPUAdapterType_IntegratedGPU: WGPUAdapterType = 2;
-pub const WGPUAdapterType_CPU: WGPUAdapterType = 3;
-pub const WGPUAdapterType_Unknown: WGPUAdapterType = 4;
-pub const WGPUAdapterType_Force32: WGPUAdapterType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUBackendType {
+    WGPUBackendType_Undefined = 0,
+    WGPUBackendType_Null = 1,
+    WGPUBackendType_WebGPU = 2,
+    WGPUBackendType_D3D11 = 3,
+    WGPUBackendType_D3D12 = 4,
+    WGPUBackendType_Metal = 5,
+    WGPUBackendType_Vulkan = 6,
+    WGPUBackendType_OpenGL = 7,
+    WGPUBackendType_OpenGLES = 8,
+    WGPUBackendType_Force32 = 2147483647,
+}
+pub const WGPUBackendType_Undefined: WGPUBackendType = WGPUBackendType::WGPUBackendType_Undefined;
+pub const WGPUBackendType_Null: WGPUBackendType = WGPUBackendType::WGPUBackendType_Null;
+pub const WGPUBackendType_WebGPU: WGPUBackendType = WGPUBackendType::WGPUBackendType_WebGPU;
+pub const WGPUBackendType_D3D11: WGPUBackendType = WGPUBackendType::WGPUBackendType_D3D11;
+pub const WGPUBackendType_D3D12: WGPUBackendType = WGPUBackendType::WGPUBackendType_D3D12;
+pub const WGPUBackendType_Metal: WGPUBackendType = WGPUBackendType::WGPUBackendType_Metal;
+pub const WGPUBackendType_Vulkan: WGPUBackendType = WGPUBackendType::WGPUBackendType_Vulkan;
+pub const WGPUBackendType_OpenGL: WGPUBackendType = WGPUBackendType::WGPUBackendType_OpenGL;
+pub const WGPUBackendType_OpenGLES: WGPUBackendType = WGPUBackendType::WGPUBackendType_OpenGLES;
+pub const WGPUBackendType_Force32: WGPUBackendType = WGPUBackendType::WGPUBackendType_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUAdapterType {
+    WGPUAdapterType_DiscreteGPU = 1,
+    WGPUAdapterType_IntegratedGPU = 2,
+    WGPUAdapterType_CPU = 3,
+    WGPUAdapterType_Unknown = 4,
+    WGPUAdapterType_Force32 = 2147483647,
+}
+pub const WGPUAdapterType_DiscreteGPU: WGPUAdapterType = WGPUAdapterType::WGPUAdapterType_DiscreteGPU;
+pub const WGPUAdapterType_IntegratedGPU: WGPUAdapterType = WGPUAdapterType::WGPUAdapterType_IntegratedGPU;
+pub const WGPUAdapterType_CPU: WGPUAdapterType = WGPUAdapterType::WGPUAdapterType_CPU;
+pub const WGPUAdapterType_Unknown: WGPUAdapterType = WGPUAdapterType::WGPUAdapterType_Unknown;
+pub const WGPUAdapterType_Force32: WGPUAdapterType = WGPUAdapterType::WGPUAdapterType_Force32;
 #[repr(C)]
 pub struct WGPUBlendComponent {
     pub operation: WGPUBlendOperation;
     pub srcFactor: WGPUBlendFactor;
     pub dstFactor: WGPUBlendFactor;
 }
-pub type WGPUBlendOperation = c_uint;
-pub const WGPUBlendOperation_Undefined: WGPUBlendOperation = 0;
-pub const WGPUBlendOperation_Add: WGPUBlendOperation = 1;
-pub const WGPUBlendOperation_Subtract: WGPUBlendOperation = 2;
-pub const WGPUBlendOperation_ReverseSubtract: WGPUBlendOperation = 3;
-pub const WGPUBlendOperation_Min: WGPUBlendOperation = 4;
-pub const WGPUBlendOperation_Max: WGPUBlendOperation = 5;
-pub const WGPUBlendOperation_Force32: WGPUBlendOperation = 2147483647;
-pub type WGPUBlendFactor = c_uint;
-pub const WGPUBlendFactor_Undefined: WGPUBlendFactor = 0;
-pub const WGPUBlendFactor_Zero: WGPUBlendFactor = 1;
-pub const WGPUBlendFactor_One: WGPUBlendFactor = 2;
-pub const WGPUBlendFactor_Src: WGPUBlendFactor = 3;
-pub const WGPUBlendFactor_OneMinusSrc: WGPUBlendFactor = 4;
-pub const WGPUBlendFactor_SrcAlpha: WGPUBlendFactor = 5;
-pub const WGPUBlendFactor_OneMinusSrcAlpha: WGPUBlendFactor = 6;
-pub const WGPUBlendFactor_Dst: WGPUBlendFactor = 7;
-pub const WGPUBlendFactor_OneMinusDst: WGPUBlendFactor = 8;
-pub const WGPUBlendFactor_DstAlpha: WGPUBlendFactor = 9;
-pub const WGPUBlendFactor_OneMinusDstAlpha: WGPUBlendFactor = 10;
-pub const WGPUBlendFactor_SrcAlphaSaturated: WGPUBlendFactor = 11;
-pub const WGPUBlendFactor_Constant: WGPUBlendFactor = 12;
-pub const WGPUBlendFactor_OneMinusConstant: WGPUBlendFactor = 13;
-pub const WGPUBlendFactor_Src1: WGPUBlendFactor = 14;
-pub const WGPUBlendFactor_OneMinusSrc1: WGPUBlendFactor = 15;
-pub const WGPUBlendFactor_Src1Alpha: WGPUBlendFactor = 16;
-pub const WGPUBlendFactor_OneMinusSrc1Alpha: WGPUBlendFactor = 17;
-pub const WGPUBlendFactor_Force32: WGPUBlendFactor = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUBlendOperation {
+    WGPUBlendOperation_Undefined = 0,
+    WGPUBlendOperation_Add = 1,
+    WGPUBlendOperation_Subtract = 2,
+    WGPUBlendOperation_ReverseSubtract = 3,
+    WGPUBlendOperation_Min = 4,
+    WGPUBlendOperation_Max = 5,
+    WGPUBlendOperation_Force32 = 2147483647,
+}
+pub const WGPUBlendOperation_Undefined: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_Undefined;
+pub const WGPUBlendOperation_Add: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_Add;
+pub const WGPUBlendOperation_Subtract: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_Subtract;
+pub const WGPUBlendOperation_ReverseSubtract: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_ReverseSubtract;
+pub const WGPUBlendOperation_Min: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_Min;
+pub const WGPUBlendOperation_Max: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_Max;
+pub const WGPUBlendOperation_Force32: WGPUBlendOperation = WGPUBlendOperation::WGPUBlendOperation_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUBlendFactor {
+    WGPUBlendFactor_Undefined = 0,
+    WGPUBlendFactor_Zero = 1,
+    WGPUBlendFactor_One = 2,
+    WGPUBlendFactor_Src = 3,
+    WGPUBlendFactor_OneMinusSrc = 4,
+    WGPUBlendFactor_SrcAlpha = 5,
+    WGPUBlendFactor_OneMinusSrcAlpha = 6,
+    WGPUBlendFactor_Dst = 7,
+    WGPUBlendFactor_OneMinusDst = 8,
+    WGPUBlendFactor_DstAlpha = 9,
+    WGPUBlendFactor_OneMinusDstAlpha = 10,
+    WGPUBlendFactor_SrcAlphaSaturated = 11,
+    WGPUBlendFactor_Constant = 12,
+    WGPUBlendFactor_OneMinusConstant = 13,
+    WGPUBlendFactor_Src1 = 14,
+    WGPUBlendFactor_OneMinusSrc1 = 15,
+    WGPUBlendFactor_Src1Alpha = 16,
+    WGPUBlendFactor_OneMinusSrc1Alpha = 17,
+    WGPUBlendFactor_Force32 = 2147483647,
+}
+pub const WGPUBlendFactor_Undefined: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Undefined;
+pub const WGPUBlendFactor_Zero: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Zero;
+pub const WGPUBlendFactor_One: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_One;
+pub const WGPUBlendFactor_Src: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Src;
+pub const WGPUBlendFactor_OneMinusSrc: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusSrc;
+pub const WGPUBlendFactor_SrcAlpha: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_SrcAlpha;
+pub const WGPUBlendFactor_OneMinusSrcAlpha: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusSrcAlpha;
+pub const WGPUBlendFactor_Dst: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Dst;
+pub const WGPUBlendFactor_OneMinusDst: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusDst;
+pub const WGPUBlendFactor_DstAlpha: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_DstAlpha;
+pub const WGPUBlendFactor_OneMinusDstAlpha: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusDstAlpha;
+pub const WGPUBlendFactor_SrcAlphaSaturated: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_SrcAlphaSaturated;
+pub const WGPUBlendFactor_Constant: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Constant;
+pub const WGPUBlendFactor_OneMinusConstant: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusConstant;
+pub const WGPUBlendFactor_Src1: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Src1;
+pub const WGPUBlendFactor_OneMinusSrc1: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusSrc1;
+pub const WGPUBlendFactor_Src1Alpha: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Src1Alpha;
+pub const WGPUBlendFactor_OneMinusSrc1Alpha: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_OneMinusSrc1Alpha;
+pub const WGPUBlendFactor_Force32: WGPUBlendFactor = WGPUBlendFactor::WGPUBlendFactor_Force32;
 #[repr(C)]
 pub struct WGPUBufferBindingLayout {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -872,13 +908,22 @@ pub struct WGPUBufferBindingLayout {
     pub hasDynamicOffset: WGPUBool;
     pub minBindingSize: u64;
 }
-pub type WGPUBufferBindingType = c_uint;
-pub const WGPUBufferBindingType_BindingNotUsed: WGPUBufferBindingType = 0;
-pub const WGPUBufferBindingType_Undefined: WGPUBufferBindingType = 1;
-pub const WGPUBufferBindingType_Uniform: WGPUBufferBindingType = 2;
-pub const WGPUBufferBindingType_Storage: WGPUBufferBindingType = 3;
-pub const WGPUBufferBindingType_ReadOnlyStorage: WGPUBufferBindingType = 4;
-pub const WGPUBufferBindingType_Force32: WGPUBufferBindingType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUBufferBindingType {
+    WGPUBufferBindingType_BindingNotUsed = 0,
+    WGPUBufferBindingType_Undefined = 1,
+    WGPUBufferBindingType_Uniform = 2,
+    WGPUBufferBindingType_Storage = 3,
+    WGPUBufferBindingType_ReadOnlyStorage = 4,
+    WGPUBufferBindingType_Force32 = 2147483647,
+}
+pub const WGPUBufferBindingType_BindingNotUsed: WGPUBufferBindingType = WGPUBufferBindingType::WGPUBufferBindingType_BindingNotUsed;
+pub const WGPUBufferBindingType_Undefined: WGPUBufferBindingType = WGPUBufferBindingType::WGPUBufferBindingType_Undefined;
+pub const WGPUBufferBindingType_Uniform: WGPUBufferBindingType = WGPUBufferBindingType::WGPUBufferBindingType_Uniform;
+pub const WGPUBufferBindingType_Storage: WGPUBufferBindingType = WGPUBufferBindingType::WGPUBufferBindingType_Storage;
+pub const WGPUBufferBindingType_ReadOnlyStorage: WGPUBufferBindingType = WGPUBufferBindingType::WGPUBufferBindingType_ReadOnlyStorage;
+pub const WGPUBufferBindingType_Force32: WGPUBufferBindingType = WGPUBufferBindingType::WGPUBufferBindingType_Force32;
 pub type WGPUBool = u32;
 #[repr(C)]
 pub struct WGPUBufferDescriptor {
@@ -943,11 +988,18 @@ pub struct WGPUCompilationMessage {
     pub offset: u64;
     pub length: u64;
 }
-pub type WGPUCompilationMessageType = c_uint;
-pub const WGPUCompilationMessageType_Error: WGPUCompilationMessageType = 1;
-pub const WGPUCompilationMessageType_Warning: WGPUCompilationMessageType = 2;
-pub const WGPUCompilationMessageType_Info: WGPUCompilationMessageType = 3;
-pub const WGPUCompilationMessageType_Force32: WGPUCompilationMessageType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCompilationMessageType {
+    WGPUCompilationMessageType_Error = 1,
+    WGPUCompilationMessageType_Warning = 2,
+    WGPUCompilationMessageType_Info = 3,
+    WGPUCompilationMessageType_Force32 = 2147483647,
+}
+pub const WGPUCompilationMessageType_Error: WGPUCompilationMessageType = WGPUCompilationMessageType::WGPUCompilationMessageType_Error;
+pub const WGPUCompilationMessageType_Warning: WGPUCompilationMessageType = WGPUCompilationMessageType::WGPUCompilationMessageType_Warning;
+pub const WGPUCompilationMessageType_Info: WGPUCompilationMessageType = WGPUCompilationMessageType::WGPUCompilationMessageType_Info;
+pub const WGPUCompilationMessageType_Force32: WGPUCompilationMessageType = WGPUCompilationMessageType::WGPUCompilationMessageType_Force32;
 #[repr(C)]
 pub struct WGPUConstantEntry {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1024,30 +1076,62 @@ pub struct WGPUPrimitiveState {
     pub cullMode: WGPUCullMode;
     pub unclippedDepth: WGPUBool;
 }
-pub type WGPUPrimitiveTopology = c_uint;
-pub const WGPUPrimitiveTopology_Undefined: WGPUPrimitiveTopology = 0;
-pub const WGPUPrimitiveTopology_PointList: WGPUPrimitiveTopology = 1;
-pub const WGPUPrimitiveTopology_LineList: WGPUPrimitiveTopology = 2;
-pub const WGPUPrimitiveTopology_LineStrip: WGPUPrimitiveTopology = 3;
-pub const WGPUPrimitiveTopology_TriangleList: WGPUPrimitiveTopology = 4;
-pub const WGPUPrimitiveTopology_TriangleStrip: WGPUPrimitiveTopology = 5;
-pub const WGPUPrimitiveTopology_Force32: WGPUPrimitiveTopology = 2147483647;
-pub type WGPUIndexFormat = c_uint;
-pub const WGPUIndexFormat_Undefined: WGPUIndexFormat = 0;
-pub const WGPUIndexFormat_Uint16: WGPUIndexFormat = 1;
-pub const WGPUIndexFormat_Uint32: WGPUIndexFormat = 2;
-pub const WGPUIndexFormat_Force32: WGPUIndexFormat = 2147483647;
-pub type WGPUFrontFace = c_uint;
-pub const WGPUFrontFace_Undefined: WGPUFrontFace = 0;
-pub const WGPUFrontFace_CCW: WGPUFrontFace = 1;
-pub const WGPUFrontFace_CW: WGPUFrontFace = 2;
-pub const WGPUFrontFace_Force32: WGPUFrontFace = 2147483647;
-pub type WGPUCullMode = c_uint;
-pub const WGPUCullMode_Undefined: WGPUCullMode = 0;
-pub const WGPUCullMode_None: WGPUCullMode = 1;
-pub const WGPUCullMode_Front: WGPUCullMode = 2;
-pub const WGPUCullMode_Back: WGPUCullMode = 3;
-pub const WGPUCullMode_Force32: WGPUCullMode = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPrimitiveTopology {
+    WGPUPrimitiveTopology_Undefined = 0,
+    WGPUPrimitiveTopology_PointList = 1,
+    WGPUPrimitiveTopology_LineList = 2,
+    WGPUPrimitiveTopology_LineStrip = 3,
+    WGPUPrimitiveTopology_TriangleList = 4,
+    WGPUPrimitiveTopology_TriangleStrip = 5,
+    WGPUPrimitiveTopology_Force32 = 2147483647,
+}
+pub const WGPUPrimitiveTopology_Undefined: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_Undefined;
+pub const WGPUPrimitiveTopology_PointList: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_PointList;
+pub const WGPUPrimitiveTopology_LineList: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_LineList;
+pub const WGPUPrimitiveTopology_LineStrip: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_LineStrip;
+pub const WGPUPrimitiveTopology_TriangleList: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_TriangleList;
+pub const WGPUPrimitiveTopology_TriangleStrip: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_TriangleStrip;
+pub const WGPUPrimitiveTopology_Force32: WGPUPrimitiveTopology = WGPUPrimitiveTopology::WGPUPrimitiveTopology_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUIndexFormat {
+    WGPUIndexFormat_Undefined = 0,
+    WGPUIndexFormat_Uint16 = 1,
+    WGPUIndexFormat_Uint32 = 2,
+    WGPUIndexFormat_Force32 = 2147483647,
+}
+pub const WGPUIndexFormat_Undefined: WGPUIndexFormat = WGPUIndexFormat::WGPUIndexFormat_Undefined;
+pub const WGPUIndexFormat_Uint16: WGPUIndexFormat = WGPUIndexFormat::WGPUIndexFormat_Uint16;
+pub const WGPUIndexFormat_Uint32: WGPUIndexFormat = WGPUIndexFormat::WGPUIndexFormat_Uint32;
+pub const WGPUIndexFormat_Force32: WGPUIndexFormat = WGPUIndexFormat::WGPUIndexFormat_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUFrontFace {
+    WGPUFrontFace_Undefined = 0,
+    WGPUFrontFace_CCW = 1,
+    WGPUFrontFace_CW = 2,
+    WGPUFrontFace_Force32 = 2147483647,
+}
+pub const WGPUFrontFace_Undefined: WGPUFrontFace = WGPUFrontFace::WGPUFrontFace_Undefined;
+pub const WGPUFrontFace_CCW: WGPUFrontFace = WGPUFrontFace::WGPUFrontFace_CCW;
+pub const WGPUFrontFace_CW: WGPUFrontFace = WGPUFrontFace::WGPUFrontFace_CW;
+pub const WGPUFrontFace_Force32: WGPUFrontFace = WGPUFrontFace::WGPUFrontFace_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCullMode {
+    WGPUCullMode_Undefined = 0,
+    WGPUCullMode_None = 1,
+    WGPUCullMode_Front = 2,
+    WGPUCullMode_Back = 3,
+    WGPUCullMode_Force32 = 2147483647,
+}
+pub const WGPUCullMode_Undefined: WGPUCullMode = WGPUCullMode::WGPUCullMode_Undefined;
+pub const WGPUCullMode_None: WGPUCullMode = WGPUCullMode::WGPUCullMode_None;
+pub const WGPUCullMode_Front: WGPUCullMode = WGPUCullMode::WGPUCullMode_Front;
+pub const WGPUCullMode_Back: WGPUCullMode = WGPUCullMode::WGPUCullMode_Back;
+pub const WGPUCullMode_Force32: WGPUCullMode = WGPUCullMode::WGPUCullMode_Force32;
 #[repr(C)]
 pub struct WGPUQuerySetDescriptor {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1200,16 +1284,30 @@ pub struct WGPURenderPassDepthStencilAttachment {
 /// Opaque: declared, not defined.
 pub struct WGPUTextureViewImpl;
 pub type WGPUTextureView = CPtr<WGPUTextureViewImpl>;
-pub type WGPULoadOp = c_uint;
-pub const WGPULoadOp_Undefined: WGPULoadOp = 0;
-pub const WGPULoadOp_Load: WGPULoadOp = 1;
-pub const WGPULoadOp_Clear: WGPULoadOp = 2;
-pub const WGPULoadOp_Force32: WGPULoadOp = 2147483647;
-pub type WGPUStoreOp = c_uint;
-pub const WGPUStoreOp_Undefined: WGPUStoreOp = 0;
-pub const WGPUStoreOp_Store: WGPUStoreOp = 1;
-pub const WGPUStoreOp_Discard: WGPUStoreOp = 2;
-pub const WGPUStoreOp_Force32: WGPUStoreOp = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPULoadOp {
+    WGPULoadOp_Undefined = 0,
+    WGPULoadOp_Load = 1,
+    WGPULoadOp_Clear = 2,
+    WGPULoadOp_Force32 = 2147483647,
+}
+pub const WGPULoadOp_Undefined: WGPULoadOp = WGPULoadOp::WGPULoadOp_Undefined;
+pub const WGPULoadOp_Load: WGPULoadOp = WGPULoadOp::WGPULoadOp_Load;
+pub const WGPULoadOp_Clear: WGPULoadOp = WGPULoadOp::WGPULoadOp_Clear;
+pub const WGPULoadOp_Force32: WGPULoadOp = WGPULoadOp::WGPULoadOp_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUStoreOp {
+    WGPUStoreOp_Undefined = 0,
+    WGPUStoreOp_Store = 1,
+    WGPUStoreOp_Discard = 2,
+    WGPUStoreOp_Force32 = 2147483647,
+}
+pub const WGPUStoreOp_Undefined: WGPUStoreOp = WGPUStoreOp::WGPUStoreOp_Undefined;
+pub const WGPUStoreOp_Store: WGPUStoreOp = WGPUStoreOp::WGPUStoreOp_Store;
+pub const WGPUStoreOp_Discard: WGPUStoreOp = WGPUStoreOp::WGPUStoreOp_Discard;
+pub const WGPUStoreOp_Force32: WGPUStoreOp = WGPUStoreOp::WGPUStoreOp_Force32;
 #[repr(C)]
 pub struct WGPURenderPassMaxDrawCount {
     pub chain: WGPUChainedStruct;
@@ -1225,13 +1323,22 @@ pub struct WGPUSamplerBindingLayout {
     pub nextInChain: CPtr<WGPUChainedStruct>;
     pub type_: WGPUSamplerBindingType;
 }
-pub type WGPUSamplerBindingType = c_uint;
-pub const WGPUSamplerBindingType_BindingNotUsed: WGPUSamplerBindingType = 0;
-pub const WGPUSamplerBindingType_Undefined: WGPUSamplerBindingType = 1;
-pub const WGPUSamplerBindingType_Filtering: WGPUSamplerBindingType = 2;
-pub const WGPUSamplerBindingType_NonFiltering: WGPUSamplerBindingType = 3;
-pub const WGPUSamplerBindingType_Comparison: WGPUSamplerBindingType = 4;
-pub const WGPUSamplerBindingType_Force32: WGPUSamplerBindingType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUSamplerBindingType {
+    WGPUSamplerBindingType_BindingNotUsed = 0,
+    WGPUSamplerBindingType_Undefined = 1,
+    WGPUSamplerBindingType_Filtering = 2,
+    WGPUSamplerBindingType_NonFiltering = 3,
+    WGPUSamplerBindingType_Comparison = 4,
+    WGPUSamplerBindingType_Force32 = 2147483647,
+}
+pub const WGPUSamplerBindingType_BindingNotUsed: WGPUSamplerBindingType = WGPUSamplerBindingType::WGPUSamplerBindingType_BindingNotUsed;
+pub const WGPUSamplerBindingType_Undefined: WGPUSamplerBindingType = WGPUSamplerBindingType::WGPUSamplerBindingType_Undefined;
+pub const WGPUSamplerBindingType_Filtering: WGPUSamplerBindingType = WGPUSamplerBindingType::WGPUSamplerBindingType_Filtering;
+pub const WGPUSamplerBindingType_NonFiltering: WGPUSamplerBindingType = WGPUSamplerBindingType::WGPUSamplerBindingType_NonFiltering;
+pub const WGPUSamplerBindingType_Comparison: WGPUSamplerBindingType = WGPUSamplerBindingType::WGPUSamplerBindingType_Comparison;
+pub const WGPUSamplerBindingType_Force32: WGPUSamplerBindingType = WGPUSamplerBindingType::WGPUSamplerBindingType_Force32;
 #[repr(C)]
 pub struct WGPUSamplerDescriptor {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1253,27 +1360,54 @@ pub const WGPUAddressMode_ClampToEdge: WGPUAddressMode = 1;
 pub const WGPUAddressMode_Repeat: WGPUAddressMode = 2;
 pub const WGPUAddressMode_MirrorRepeat: WGPUAddressMode = 3;
 pub const WGPUAddressMode_Force32: WGPUAddressMode = 2147483647;
-pub type WGPUFilterMode = c_uint;
-pub const WGPUFilterMode_Undefined: WGPUFilterMode = 0;
-pub const WGPUFilterMode_Nearest: WGPUFilterMode = 1;
-pub const WGPUFilterMode_Linear: WGPUFilterMode = 2;
-pub const WGPUFilterMode_Force32: WGPUFilterMode = 2147483647;
-pub type WGPUMipmapFilterMode = c_uint;
-pub const WGPUMipmapFilterMode_Undefined: WGPUMipmapFilterMode = 0;
-pub const WGPUMipmapFilterMode_Nearest: WGPUMipmapFilterMode = 1;
-pub const WGPUMipmapFilterMode_Linear: WGPUMipmapFilterMode = 2;
-pub const WGPUMipmapFilterMode_Force32: WGPUMipmapFilterMode = 2147483647;
-pub type WGPUCompareFunction = c_uint;
-pub const WGPUCompareFunction_Undefined: WGPUCompareFunction = 0;
-pub const WGPUCompareFunction_Never: WGPUCompareFunction = 1;
-pub const WGPUCompareFunction_Less: WGPUCompareFunction = 2;
-pub const WGPUCompareFunction_Equal: WGPUCompareFunction = 3;
-pub const WGPUCompareFunction_LessEqual: WGPUCompareFunction = 4;
-pub const WGPUCompareFunction_Greater: WGPUCompareFunction = 5;
-pub const WGPUCompareFunction_NotEqual: WGPUCompareFunction = 6;
-pub const WGPUCompareFunction_GreaterEqual: WGPUCompareFunction = 7;
-pub const WGPUCompareFunction_Always: WGPUCompareFunction = 8;
-pub const WGPUCompareFunction_Force32: WGPUCompareFunction = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUFilterMode {
+    WGPUFilterMode_Undefined = 0,
+    WGPUFilterMode_Nearest = 1,
+    WGPUFilterMode_Linear = 2,
+    WGPUFilterMode_Force32 = 2147483647,
+}
+pub const WGPUFilterMode_Undefined: WGPUFilterMode = WGPUFilterMode::WGPUFilterMode_Undefined;
+pub const WGPUFilterMode_Nearest: WGPUFilterMode = WGPUFilterMode::WGPUFilterMode_Nearest;
+pub const WGPUFilterMode_Linear: WGPUFilterMode = WGPUFilterMode::WGPUFilterMode_Linear;
+pub const WGPUFilterMode_Force32: WGPUFilterMode = WGPUFilterMode::WGPUFilterMode_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUMipmapFilterMode {
+    WGPUMipmapFilterMode_Undefined = 0,
+    WGPUMipmapFilterMode_Nearest = 1,
+    WGPUMipmapFilterMode_Linear = 2,
+    WGPUMipmapFilterMode_Force32 = 2147483647,
+}
+pub const WGPUMipmapFilterMode_Undefined: WGPUMipmapFilterMode = WGPUMipmapFilterMode::WGPUMipmapFilterMode_Undefined;
+pub const WGPUMipmapFilterMode_Nearest: WGPUMipmapFilterMode = WGPUMipmapFilterMode::WGPUMipmapFilterMode_Nearest;
+pub const WGPUMipmapFilterMode_Linear: WGPUMipmapFilterMode = WGPUMipmapFilterMode::WGPUMipmapFilterMode_Linear;
+pub const WGPUMipmapFilterMode_Force32: WGPUMipmapFilterMode = WGPUMipmapFilterMode::WGPUMipmapFilterMode_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCompareFunction {
+    WGPUCompareFunction_Undefined = 0,
+    WGPUCompareFunction_Never = 1,
+    WGPUCompareFunction_Less = 2,
+    WGPUCompareFunction_Equal = 3,
+    WGPUCompareFunction_LessEqual = 4,
+    WGPUCompareFunction_Greater = 5,
+    WGPUCompareFunction_NotEqual = 6,
+    WGPUCompareFunction_GreaterEqual = 7,
+    WGPUCompareFunction_Always = 8,
+    WGPUCompareFunction_Force32 = 2147483647,
+}
+pub const WGPUCompareFunction_Undefined: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Undefined;
+pub const WGPUCompareFunction_Never: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Never;
+pub const WGPUCompareFunction_Less: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Less;
+pub const WGPUCompareFunction_Equal: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Equal;
+pub const WGPUCompareFunction_LessEqual: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_LessEqual;
+pub const WGPUCompareFunction_Greater: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Greater;
+pub const WGPUCompareFunction_NotEqual: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_NotEqual;
+pub const WGPUCompareFunction_GreaterEqual: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_GreaterEqual;
+pub const WGPUCompareFunction_Always: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Always;
+pub const WGPUCompareFunction_Force32: WGPUCompareFunction = WGPUCompareFunction::WGPUCompareFunction_Force32;
 #[repr(C)]
 pub struct WGPUShaderSourceSPIRV {
     pub chain: WGPUChainedStruct;
@@ -1292,17 +1426,30 @@ pub struct WGPUStencilFaceState {
     pub depthFailOp: WGPUStencilOperation;
     pub passOp: WGPUStencilOperation;
 }
-pub type WGPUStencilOperation = c_uint;
-pub const WGPUStencilOperation_Undefined: WGPUStencilOperation = 0;
-pub const WGPUStencilOperation_Keep: WGPUStencilOperation = 1;
-pub const WGPUStencilOperation_Zero: WGPUStencilOperation = 2;
-pub const WGPUStencilOperation_Replace: WGPUStencilOperation = 3;
-pub const WGPUStencilOperation_Invert: WGPUStencilOperation = 4;
-pub const WGPUStencilOperation_IncrementClamp: WGPUStencilOperation = 5;
-pub const WGPUStencilOperation_DecrementClamp: WGPUStencilOperation = 6;
-pub const WGPUStencilOperation_IncrementWrap: WGPUStencilOperation = 7;
-pub const WGPUStencilOperation_DecrementWrap: WGPUStencilOperation = 8;
-pub const WGPUStencilOperation_Force32: WGPUStencilOperation = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUStencilOperation {
+    WGPUStencilOperation_Undefined = 0,
+    WGPUStencilOperation_Keep = 1,
+    WGPUStencilOperation_Zero = 2,
+    WGPUStencilOperation_Replace = 3,
+    WGPUStencilOperation_Invert = 4,
+    WGPUStencilOperation_IncrementClamp = 5,
+    WGPUStencilOperation_DecrementClamp = 6,
+    WGPUStencilOperation_IncrementWrap = 7,
+    WGPUStencilOperation_DecrementWrap = 8,
+    WGPUStencilOperation_Force32 = 2147483647,
+}
+pub const WGPUStencilOperation_Undefined: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_Undefined;
+pub const WGPUStencilOperation_Keep: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_Keep;
+pub const WGPUStencilOperation_Zero: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_Zero;
+pub const WGPUStencilOperation_Replace: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_Replace;
+pub const WGPUStencilOperation_Invert: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_Invert;
+pub const WGPUStencilOperation_IncrementClamp: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_IncrementClamp;
+pub const WGPUStencilOperation_DecrementClamp: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_DecrementClamp;
+pub const WGPUStencilOperation_IncrementWrap: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_IncrementWrap;
+pub const WGPUStencilOperation_DecrementWrap: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_DecrementWrap;
+pub const WGPUStencilOperation_Force32: WGPUStencilOperation = WGPUStencilOperation::WGPUStencilOperation_Force32;
 #[repr(C)]
 pub struct WGPUStorageTextureBindingLayout {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1310,22 +1457,42 @@ pub struct WGPUStorageTextureBindingLayout {
     pub format: WGPUTextureFormat;
     pub viewDimension: WGPUTextureViewDimension;
 }
-pub type WGPUStorageTextureAccess = c_uint;
-pub const WGPUStorageTextureAccess_BindingNotUsed: WGPUStorageTextureAccess = 0;
-pub const WGPUStorageTextureAccess_Undefined: WGPUStorageTextureAccess = 1;
-pub const WGPUStorageTextureAccess_WriteOnly: WGPUStorageTextureAccess = 2;
-pub const WGPUStorageTextureAccess_ReadOnly: WGPUStorageTextureAccess = 3;
-pub const WGPUStorageTextureAccess_ReadWrite: WGPUStorageTextureAccess = 4;
-pub const WGPUStorageTextureAccess_Force32: WGPUStorageTextureAccess = 2147483647;
-pub type WGPUTextureViewDimension = c_uint;
-pub const WGPUTextureViewDimension_Undefined: WGPUTextureViewDimension = 0;
-pub const WGPUTextureViewDimension_1D: WGPUTextureViewDimension = 1;
-pub const WGPUTextureViewDimension_2D: WGPUTextureViewDimension = 2;
-pub const WGPUTextureViewDimension_2DArray: WGPUTextureViewDimension = 3;
-pub const WGPUTextureViewDimension_Cube: WGPUTextureViewDimension = 4;
-pub const WGPUTextureViewDimension_CubeArray: WGPUTextureViewDimension = 5;
-pub const WGPUTextureViewDimension_3D: WGPUTextureViewDimension = 6;
-pub const WGPUTextureViewDimension_Force32: WGPUTextureViewDimension = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUStorageTextureAccess {
+    WGPUStorageTextureAccess_BindingNotUsed = 0,
+    WGPUStorageTextureAccess_Undefined = 1,
+    WGPUStorageTextureAccess_WriteOnly = 2,
+    WGPUStorageTextureAccess_ReadOnly = 3,
+    WGPUStorageTextureAccess_ReadWrite = 4,
+    WGPUStorageTextureAccess_Force32 = 2147483647,
+}
+pub const WGPUStorageTextureAccess_BindingNotUsed: WGPUStorageTextureAccess = WGPUStorageTextureAccess::WGPUStorageTextureAccess_BindingNotUsed;
+pub const WGPUStorageTextureAccess_Undefined: WGPUStorageTextureAccess = WGPUStorageTextureAccess::WGPUStorageTextureAccess_Undefined;
+pub const WGPUStorageTextureAccess_WriteOnly: WGPUStorageTextureAccess = WGPUStorageTextureAccess::WGPUStorageTextureAccess_WriteOnly;
+pub const WGPUStorageTextureAccess_ReadOnly: WGPUStorageTextureAccess = WGPUStorageTextureAccess::WGPUStorageTextureAccess_ReadOnly;
+pub const WGPUStorageTextureAccess_ReadWrite: WGPUStorageTextureAccess = WGPUStorageTextureAccess::WGPUStorageTextureAccess_ReadWrite;
+pub const WGPUStorageTextureAccess_Force32: WGPUStorageTextureAccess = WGPUStorageTextureAccess::WGPUStorageTextureAccess_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUTextureViewDimension {
+    WGPUTextureViewDimension_Undefined = 0,
+    WGPUTextureViewDimension_1D = 1,
+    WGPUTextureViewDimension_2D = 2,
+    WGPUTextureViewDimension_2DArray = 3,
+    WGPUTextureViewDimension_Cube = 4,
+    WGPUTextureViewDimension_CubeArray = 5,
+    WGPUTextureViewDimension_3D = 6,
+    WGPUTextureViewDimension_Force32 = 2147483647,
+}
+pub const WGPUTextureViewDimension_Undefined: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_Undefined;
+pub const WGPUTextureViewDimension_1D: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_1D;
+pub const WGPUTextureViewDimension_2D: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_2D;
+pub const WGPUTextureViewDimension_2DArray: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_2DArray;
+pub const WGPUTextureViewDimension_Cube: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_Cube;
+pub const WGPUTextureViewDimension_CubeArray: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_CubeArray;
+pub const WGPUTextureViewDimension_3D: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_3D;
+pub const WGPUTextureViewDimension_Force32: WGPUTextureViewDimension = WGPUTextureViewDimension::WGPUTextureViewDimension_Force32;
 #[repr(C)]
 pub struct WGPUSupportedFeatures {
     pub featureCount: usize;
@@ -1360,28 +1527,49 @@ pub struct WGPUSupportedInstanceFeatures {
     pub featureCount: usize;
     pub features: CPtr<WGPUInstanceFeatureName>;
 }
-pub type WGPUInstanceFeatureName = c_uint;
-pub const WGPUInstanceFeatureName_TimedWaitAny: WGPUInstanceFeatureName = 1;
-pub const WGPUInstanceFeatureName_ShaderSourceSPIRV: WGPUInstanceFeatureName = 2;
-pub const WGPUInstanceFeatureName_MultipleDevicesPerAdapter: WGPUInstanceFeatureName = 3;
-pub const WGPUInstanceFeatureName_Force32: WGPUInstanceFeatureName = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUInstanceFeatureName {
+    WGPUInstanceFeatureName_TimedWaitAny = 1,
+    WGPUInstanceFeatureName_ShaderSourceSPIRV = 2,
+    WGPUInstanceFeatureName_MultipleDevicesPerAdapter = 3,
+    WGPUInstanceFeatureName_Force32 = 2147483647,
+}
+pub const WGPUInstanceFeatureName_TimedWaitAny: WGPUInstanceFeatureName = WGPUInstanceFeatureName::WGPUInstanceFeatureName_TimedWaitAny;
+pub const WGPUInstanceFeatureName_ShaderSourceSPIRV: WGPUInstanceFeatureName = WGPUInstanceFeatureName::WGPUInstanceFeatureName_ShaderSourceSPIRV;
+pub const WGPUInstanceFeatureName_MultipleDevicesPerAdapter: WGPUInstanceFeatureName = WGPUInstanceFeatureName::WGPUInstanceFeatureName_MultipleDevicesPerAdapter;
+pub const WGPUInstanceFeatureName_Force32: WGPUInstanceFeatureName = WGPUInstanceFeatureName::WGPUInstanceFeatureName_Force32;
 #[repr(C)]
 pub struct WGPUSupportedWGSLLanguageFeatures {
     pub featureCount: usize;
     pub features: CPtr<WGPUWGSLLanguageFeatureName>;
 }
-pub type WGPUWGSLLanguageFeatureName = c_uint;
-pub const WGPUWGSLLanguageFeatureName_ReadonlyAndReadwriteStorageTextures: WGPUWGSLLanguageFeatureName = 1;
-pub const WGPUWGSLLanguageFeatureName_Packed4x8IntegerDotProduct: WGPUWGSLLanguageFeatureName = 2;
-pub const WGPUWGSLLanguageFeatureName_UnrestrictedPointerParameters: WGPUWGSLLanguageFeatureName = 3;
-pub const WGPUWGSLLanguageFeatureName_PointerCompositeAccess: WGPUWGSLLanguageFeatureName = 4;
-pub const WGPUWGSLLanguageFeatureName_UniformBufferStandardLayout: WGPUWGSLLanguageFeatureName = 5;
-pub const WGPUWGSLLanguageFeatureName_SubgroupId: WGPUWGSLLanguageFeatureName = 6;
-pub const WGPUWGSLLanguageFeatureName_TextureAndSamplerLet: WGPUWGSLLanguageFeatureName = 7;
-pub const WGPUWGSLLanguageFeatureName_SubgroupUniformity: WGPUWGSLLanguageFeatureName = 8;
-pub const WGPUWGSLLanguageFeatureName_TextureFormatsTier1: WGPUWGSLLanguageFeatureName = 9;
-pub const WGPUWGSLLanguageFeatureName_LinearIndexing: WGPUWGSLLanguageFeatureName = 10;
-pub const WGPUWGSLLanguageFeatureName_Force32: WGPUWGSLLanguageFeatureName = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUWGSLLanguageFeatureName {
+    WGPUWGSLLanguageFeatureName_ReadonlyAndReadwriteStorageTextures = 1,
+    WGPUWGSLLanguageFeatureName_Packed4x8IntegerDotProduct = 2,
+    WGPUWGSLLanguageFeatureName_UnrestrictedPointerParameters = 3,
+    WGPUWGSLLanguageFeatureName_PointerCompositeAccess = 4,
+    WGPUWGSLLanguageFeatureName_UniformBufferStandardLayout = 5,
+    WGPUWGSLLanguageFeatureName_SubgroupId = 6,
+    WGPUWGSLLanguageFeatureName_TextureAndSamplerLet = 7,
+    WGPUWGSLLanguageFeatureName_SubgroupUniformity = 8,
+    WGPUWGSLLanguageFeatureName_TextureFormatsTier1 = 9,
+    WGPUWGSLLanguageFeatureName_LinearIndexing = 10,
+    WGPUWGSLLanguageFeatureName_Force32 = 2147483647,
+}
+pub const WGPUWGSLLanguageFeatureName_ReadonlyAndReadwriteStorageTextures: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_ReadonlyAndReadwriteStorageTextures;
+pub const WGPUWGSLLanguageFeatureName_Packed4x8IntegerDotProduct: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_Packed4x8IntegerDotProduct;
+pub const WGPUWGSLLanguageFeatureName_UnrestrictedPointerParameters: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_UnrestrictedPointerParameters;
+pub const WGPUWGSLLanguageFeatureName_PointerCompositeAccess: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_PointerCompositeAccess;
+pub const WGPUWGSLLanguageFeatureName_UniformBufferStandardLayout: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_UniformBufferStandardLayout;
+pub const WGPUWGSLLanguageFeatureName_SubgroupId: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_SubgroupId;
+pub const WGPUWGSLLanguageFeatureName_TextureAndSamplerLet: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_TextureAndSamplerLet;
+pub const WGPUWGSLLanguageFeatureName_SubgroupUniformity: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_SubgroupUniformity;
+pub const WGPUWGSLLanguageFeatureName_TextureFormatsTier1: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_TextureFormatsTier1;
+pub const WGPUWGSLLanguageFeatureName_LinearIndexing: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_LinearIndexing;
+pub const WGPUWGSLLanguageFeatureName_Force32: WGPUWGSLLanguageFeatureName = WGPUWGSLLanguageFeatureName::WGPUWGSLLanguageFeatureName_Force32;
 #[repr(C)]
 pub struct WGPUSurfaceCapabilities {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1394,34 +1582,64 @@ pub struct WGPUSurfaceCapabilities {
     pub alphaModes: CPtr<WGPUCompositeAlphaMode>;
 }
 pub type WGPUTextureUsage = WGPUFlags;
-pub type WGPUPresentMode = c_uint;
-pub const WGPUPresentMode_Undefined: WGPUPresentMode = 0;
-pub const WGPUPresentMode_Fifo: WGPUPresentMode = 1;
-pub const WGPUPresentMode_FifoRelaxed: WGPUPresentMode = 2;
-pub const WGPUPresentMode_Immediate: WGPUPresentMode = 3;
-pub const WGPUPresentMode_Mailbox: WGPUPresentMode = 4;
-pub const WGPUPresentMode_Force32: WGPUPresentMode = 2147483647;
-pub type WGPUCompositeAlphaMode = c_uint;
-pub const WGPUCompositeAlphaMode_Auto: WGPUCompositeAlphaMode = 0;
-pub const WGPUCompositeAlphaMode_Opaque: WGPUCompositeAlphaMode = 1;
-pub const WGPUCompositeAlphaMode_Premultiplied: WGPUCompositeAlphaMode = 2;
-pub const WGPUCompositeAlphaMode_Unpremultiplied: WGPUCompositeAlphaMode = 3;
-pub const WGPUCompositeAlphaMode_Inherit: WGPUCompositeAlphaMode = 4;
-pub const WGPUCompositeAlphaMode_Force32: WGPUCompositeAlphaMode = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPresentMode {
+    WGPUPresentMode_Undefined = 0,
+    WGPUPresentMode_Fifo = 1,
+    WGPUPresentMode_FifoRelaxed = 2,
+    WGPUPresentMode_Immediate = 3,
+    WGPUPresentMode_Mailbox = 4,
+    WGPUPresentMode_Force32 = 2147483647,
+}
+pub const WGPUPresentMode_Undefined: WGPUPresentMode = WGPUPresentMode::WGPUPresentMode_Undefined;
+pub const WGPUPresentMode_Fifo: WGPUPresentMode = WGPUPresentMode::WGPUPresentMode_Fifo;
+pub const WGPUPresentMode_FifoRelaxed: WGPUPresentMode = WGPUPresentMode::WGPUPresentMode_FifoRelaxed;
+pub const WGPUPresentMode_Immediate: WGPUPresentMode = WGPUPresentMode::WGPUPresentMode_Immediate;
+pub const WGPUPresentMode_Mailbox: WGPUPresentMode = WGPUPresentMode::WGPUPresentMode_Mailbox;
+pub const WGPUPresentMode_Force32: WGPUPresentMode = WGPUPresentMode::WGPUPresentMode_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUCompositeAlphaMode {
+    WGPUCompositeAlphaMode_Auto = 0,
+    WGPUCompositeAlphaMode_Opaque = 1,
+    WGPUCompositeAlphaMode_Premultiplied = 2,
+    WGPUCompositeAlphaMode_Unpremultiplied = 3,
+    WGPUCompositeAlphaMode_Inherit = 4,
+    WGPUCompositeAlphaMode_Force32 = 2147483647,
+}
+pub const WGPUCompositeAlphaMode_Auto: WGPUCompositeAlphaMode = WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Auto;
+pub const WGPUCompositeAlphaMode_Opaque: WGPUCompositeAlphaMode = WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Opaque;
+pub const WGPUCompositeAlphaMode_Premultiplied: WGPUCompositeAlphaMode = WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Premultiplied;
+pub const WGPUCompositeAlphaMode_Unpremultiplied: WGPUCompositeAlphaMode = WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Unpremultiplied;
+pub const WGPUCompositeAlphaMode_Inherit: WGPUCompositeAlphaMode = WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Inherit;
+pub const WGPUCompositeAlphaMode_Force32: WGPUCompositeAlphaMode = WGPUCompositeAlphaMode::WGPUCompositeAlphaMode_Force32;
 #[repr(C)]
 pub struct WGPUSurfaceColorManagement {
     pub chain: WGPUChainedStruct;
     pub colorSpace: WGPUPredefinedColorSpace;
     pub toneMappingMode: WGPUToneMappingMode;
 }
-pub type WGPUPredefinedColorSpace = c_uint;
-pub const WGPUPredefinedColorSpace_SRGB: WGPUPredefinedColorSpace = 1;
-pub const WGPUPredefinedColorSpace_DisplayP3: WGPUPredefinedColorSpace = 2;
-pub const WGPUPredefinedColorSpace_Force32: WGPUPredefinedColorSpace = 2147483647;
-pub type WGPUToneMappingMode = c_uint;
-pub const WGPUToneMappingMode_Standard: WGPUToneMappingMode = 1;
-pub const WGPUToneMappingMode_Extended: WGPUToneMappingMode = 2;
-pub const WGPUToneMappingMode_Force32: WGPUToneMappingMode = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPredefinedColorSpace {
+    WGPUPredefinedColorSpace_SRGB = 1,
+    WGPUPredefinedColorSpace_DisplayP3 = 2,
+    WGPUPredefinedColorSpace_Force32 = 2147483647,
+}
+pub const WGPUPredefinedColorSpace_SRGB: WGPUPredefinedColorSpace = WGPUPredefinedColorSpace::WGPUPredefinedColorSpace_SRGB;
+pub const WGPUPredefinedColorSpace_DisplayP3: WGPUPredefinedColorSpace = WGPUPredefinedColorSpace::WGPUPredefinedColorSpace_DisplayP3;
+pub const WGPUPredefinedColorSpace_Force32: WGPUPredefinedColorSpace = WGPUPredefinedColorSpace::WGPUPredefinedColorSpace_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUToneMappingMode {
+    WGPUToneMappingMode_Standard = 1,
+    WGPUToneMappingMode_Extended = 2,
+    WGPUToneMappingMode_Force32 = 2147483647,
+}
+pub const WGPUToneMappingMode_Standard: WGPUToneMappingMode = WGPUToneMappingMode::WGPUToneMappingMode_Standard;
+pub const WGPUToneMappingMode_Extended: WGPUToneMappingMode = WGPUToneMappingMode::WGPUToneMappingMode_Extended;
+pub const WGPUToneMappingMode_Force32: WGPUToneMappingMode = WGPUToneMappingMode::WGPUToneMappingMode_Force32;
 #[repr(C)]
 pub struct WGPUSurfaceConfiguration {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1499,15 +1717,26 @@ pub struct WGPUTextureBindingLayout {
     pub viewDimension: WGPUTextureViewDimension;
     pub multisampled: WGPUBool;
 }
-pub type WGPUTextureSampleType = c_uint;
-pub const WGPUTextureSampleType_BindingNotUsed: WGPUTextureSampleType = 0;
-pub const WGPUTextureSampleType_Undefined: WGPUTextureSampleType = 1;
-pub const WGPUTextureSampleType_Float: WGPUTextureSampleType = 2;
-pub const WGPUTextureSampleType_UnfilterableFloat: WGPUTextureSampleType = 3;
-pub const WGPUTextureSampleType_Depth: WGPUTextureSampleType = 4;
-pub const WGPUTextureSampleType_Sint: WGPUTextureSampleType = 5;
-pub const WGPUTextureSampleType_Uint: WGPUTextureSampleType = 6;
-pub const WGPUTextureSampleType_Force32: WGPUTextureSampleType = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUTextureSampleType {
+    WGPUTextureSampleType_BindingNotUsed = 0,
+    WGPUTextureSampleType_Undefined = 1,
+    WGPUTextureSampleType_Float = 2,
+    WGPUTextureSampleType_UnfilterableFloat = 3,
+    WGPUTextureSampleType_Depth = 4,
+    WGPUTextureSampleType_Sint = 5,
+    WGPUTextureSampleType_Uint = 6,
+    WGPUTextureSampleType_Force32 = 2147483647,
+}
+pub const WGPUTextureSampleType_BindingNotUsed: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_BindingNotUsed;
+pub const WGPUTextureSampleType_Undefined: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_Undefined;
+pub const WGPUTextureSampleType_Float: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_Float;
+pub const WGPUTextureSampleType_UnfilterableFloat: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_UnfilterableFloat;
+pub const WGPUTextureSampleType_Depth: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_Depth;
+pub const WGPUTextureSampleType_Sint: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_Sint;
+pub const WGPUTextureSampleType_Uint: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_Uint;
+pub const WGPUTextureSampleType_Force32: WGPUTextureSampleType = WGPUTextureSampleType::WGPUTextureSampleType_Force32;
 #[repr(C)]
 pub struct WGPUTextureBindingViewDimension {
     pub chain: WGPUChainedStruct;
@@ -1520,15 +1749,26 @@ pub struct WGPUTextureComponentSwizzle {
     pub b: WGPUComponentSwizzle;
     pub a: WGPUComponentSwizzle;
 }
-pub type WGPUComponentSwizzle = c_uint;
-pub const WGPUComponentSwizzle_Undefined: WGPUComponentSwizzle = 0;
-pub const WGPUComponentSwizzle_Zero: WGPUComponentSwizzle = 1;
-pub const WGPUComponentSwizzle_One: WGPUComponentSwizzle = 2;
-pub const WGPUComponentSwizzle_R: WGPUComponentSwizzle = 3;
-pub const WGPUComponentSwizzle_G: WGPUComponentSwizzle = 4;
-pub const WGPUComponentSwizzle_B: WGPUComponentSwizzle = 5;
-pub const WGPUComponentSwizzle_A: WGPUComponentSwizzle = 6;
-pub const WGPUComponentSwizzle_Force32: WGPUComponentSwizzle = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUComponentSwizzle {
+    WGPUComponentSwizzle_Undefined = 0,
+    WGPUComponentSwizzle_Zero = 1,
+    WGPUComponentSwizzle_One = 2,
+    WGPUComponentSwizzle_R = 3,
+    WGPUComponentSwizzle_G = 4,
+    WGPUComponentSwizzle_B = 5,
+    WGPUComponentSwizzle_A = 6,
+    WGPUComponentSwizzle_Force32 = 2147483647,
+}
+pub const WGPUComponentSwizzle_Undefined: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_Undefined;
+pub const WGPUComponentSwizzle_Zero: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_Zero;
+pub const WGPUComponentSwizzle_One: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_One;
+pub const WGPUComponentSwizzle_R: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_R;
+pub const WGPUComponentSwizzle_G: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_G;
+pub const WGPUComponentSwizzle_B: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_B;
+pub const WGPUComponentSwizzle_A: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_A;
+pub const WGPUComponentSwizzle_Force32: WGPUComponentSwizzle = WGPUComponentSwizzle::WGPUComponentSwizzle_Force32;
 #[repr(C)]
 pub struct WGPUVertexAttribute {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1536,49 +1776,94 @@ pub struct WGPUVertexAttribute {
     pub offset: u64;
     pub shaderLocation: u32;
 }
-pub type WGPUVertexFormat = c_uint;
-pub const WGPUVertexFormat_Uint8: WGPUVertexFormat = 1;
-pub const WGPUVertexFormat_Uint8x2: WGPUVertexFormat = 2;
-pub const WGPUVertexFormat_Uint8x4: WGPUVertexFormat = 3;
-pub const WGPUVertexFormat_Sint8: WGPUVertexFormat = 4;
-pub const WGPUVertexFormat_Sint8x2: WGPUVertexFormat = 5;
-pub const WGPUVertexFormat_Sint8x4: WGPUVertexFormat = 6;
-pub const WGPUVertexFormat_Unorm8: WGPUVertexFormat = 7;
-pub const WGPUVertexFormat_Unorm8x2: WGPUVertexFormat = 8;
-pub const WGPUVertexFormat_Unorm8x4: WGPUVertexFormat = 9;
-pub const WGPUVertexFormat_Snorm8: WGPUVertexFormat = 10;
-pub const WGPUVertexFormat_Snorm8x2: WGPUVertexFormat = 11;
-pub const WGPUVertexFormat_Snorm8x4: WGPUVertexFormat = 12;
-pub const WGPUVertexFormat_Uint16: WGPUVertexFormat = 13;
-pub const WGPUVertexFormat_Uint16x2: WGPUVertexFormat = 14;
-pub const WGPUVertexFormat_Uint16x4: WGPUVertexFormat = 15;
-pub const WGPUVertexFormat_Sint16: WGPUVertexFormat = 16;
-pub const WGPUVertexFormat_Sint16x2: WGPUVertexFormat = 17;
-pub const WGPUVertexFormat_Sint16x4: WGPUVertexFormat = 18;
-pub const WGPUVertexFormat_Unorm16: WGPUVertexFormat = 19;
-pub const WGPUVertexFormat_Unorm16x2: WGPUVertexFormat = 20;
-pub const WGPUVertexFormat_Unorm16x4: WGPUVertexFormat = 21;
-pub const WGPUVertexFormat_Snorm16: WGPUVertexFormat = 22;
-pub const WGPUVertexFormat_Snorm16x2: WGPUVertexFormat = 23;
-pub const WGPUVertexFormat_Snorm16x4: WGPUVertexFormat = 24;
-pub const WGPUVertexFormat_Float16: WGPUVertexFormat = 25;
-pub const WGPUVertexFormat_Float16x2: WGPUVertexFormat = 26;
-pub const WGPUVertexFormat_Float16x4: WGPUVertexFormat = 27;
-pub const WGPUVertexFormat_Float32: WGPUVertexFormat = 28;
-pub const WGPUVertexFormat_Float32x2: WGPUVertexFormat = 29;
-pub const WGPUVertexFormat_Float32x3: WGPUVertexFormat = 30;
-pub const WGPUVertexFormat_Float32x4: WGPUVertexFormat = 31;
-pub const WGPUVertexFormat_Uint32: WGPUVertexFormat = 32;
-pub const WGPUVertexFormat_Uint32x2: WGPUVertexFormat = 33;
-pub const WGPUVertexFormat_Uint32x3: WGPUVertexFormat = 34;
-pub const WGPUVertexFormat_Uint32x4: WGPUVertexFormat = 35;
-pub const WGPUVertexFormat_Sint32: WGPUVertexFormat = 36;
-pub const WGPUVertexFormat_Sint32x2: WGPUVertexFormat = 37;
-pub const WGPUVertexFormat_Sint32x3: WGPUVertexFormat = 38;
-pub const WGPUVertexFormat_Sint32x4: WGPUVertexFormat = 39;
-pub const WGPUVertexFormat_Unorm10_10_10_2: WGPUVertexFormat = 40;
-pub const WGPUVertexFormat_Unorm8x4BGRA: WGPUVertexFormat = 41;
-pub const WGPUVertexFormat_Force32: WGPUVertexFormat = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUVertexFormat {
+    WGPUVertexFormat_Uint8 = 1,
+    WGPUVertexFormat_Uint8x2 = 2,
+    WGPUVertexFormat_Uint8x4 = 3,
+    WGPUVertexFormat_Sint8 = 4,
+    WGPUVertexFormat_Sint8x2 = 5,
+    WGPUVertexFormat_Sint8x4 = 6,
+    WGPUVertexFormat_Unorm8 = 7,
+    WGPUVertexFormat_Unorm8x2 = 8,
+    WGPUVertexFormat_Unorm8x4 = 9,
+    WGPUVertexFormat_Snorm8 = 10,
+    WGPUVertexFormat_Snorm8x2 = 11,
+    WGPUVertexFormat_Snorm8x4 = 12,
+    WGPUVertexFormat_Uint16 = 13,
+    WGPUVertexFormat_Uint16x2 = 14,
+    WGPUVertexFormat_Uint16x4 = 15,
+    WGPUVertexFormat_Sint16 = 16,
+    WGPUVertexFormat_Sint16x2 = 17,
+    WGPUVertexFormat_Sint16x4 = 18,
+    WGPUVertexFormat_Unorm16 = 19,
+    WGPUVertexFormat_Unorm16x2 = 20,
+    WGPUVertexFormat_Unorm16x4 = 21,
+    WGPUVertexFormat_Snorm16 = 22,
+    WGPUVertexFormat_Snorm16x2 = 23,
+    WGPUVertexFormat_Snorm16x4 = 24,
+    WGPUVertexFormat_Float16 = 25,
+    WGPUVertexFormat_Float16x2 = 26,
+    WGPUVertexFormat_Float16x4 = 27,
+    WGPUVertexFormat_Float32 = 28,
+    WGPUVertexFormat_Float32x2 = 29,
+    WGPUVertexFormat_Float32x3 = 30,
+    WGPUVertexFormat_Float32x4 = 31,
+    WGPUVertexFormat_Uint32 = 32,
+    WGPUVertexFormat_Uint32x2 = 33,
+    WGPUVertexFormat_Uint32x3 = 34,
+    WGPUVertexFormat_Uint32x4 = 35,
+    WGPUVertexFormat_Sint32 = 36,
+    WGPUVertexFormat_Sint32x2 = 37,
+    WGPUVertexFormat_Sint32x3 = 38,
+    WGPUVertexFormat_Sint32x4 = 39,
+    WGPUVertexFormat_Unorm10_10_10_2 = 40,
+    WGPUVertexFormat_Unorm8x4BGRA = 41,
+    WGPUVertexFormat_Force32 = 2147483647,
+}
+pub const WGPUVertexFormat_Uint8: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint8;
+pub const WGPUVertexFormat_Uint8x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint8x2;
+pub const WGPUVertexFormat_Uint8x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint8x4;
+pub const WGPUVertexFormat_Sint8: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint8;
+pub const WGPUVertexFormat_Sint8x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint8x2;
+pub const WGPUVertexFormat_Sint8x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint8x4;
+pub const WGPUVertexFormat_Unorm8: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm8;
+pub const WGPUVertexFormat_Unorm8x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm8x2;
+pub const WGPUVertexFormat_Unorm8x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm8x4;
+pub const WGPUVertexFormat_Snorm8: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Snorm8;
+pub const WGPUVertexFormat_Snorm8x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Snorm8x2;
+pub const WGPUVertexFormat_Snorm8x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Snorm8x4;
+pub const WGPUVertexFormat_Uint16: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint16;
+pub const WGPUVertexFormat_Uint16x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint16x2;
+pub const WGPUVertexFormat_Uint16x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint16x4;
+pub const WGPUVertexFormat_Sint16: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint16;
+pub const WGPUVertexFormat_Sint16x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint16x2;
+pub const WGPUVertexFormat_Sint16x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint16x4;
+pub const WGPUVertexFormat_Unorm16: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm16;
+pub const WGPUVertexFormat_Unorm16x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm16x2;
+pub const WGPUVertexFormat_Unorm16x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm16x4;
+pub const WGPUVertexFormat_Snorm16: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Snorm16;
+pub const WGPUVertexFormat_Snorm16x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Snorm16x2;
+pub const WGPUVertexFormat_Snorm16x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Snorm16x4;
+pub const WGPUVertexFormat_Float16: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float16;
+pub const WGPUVertexFormat_Float16x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float16x2;
+pub const WGPUVertexFormat_Float16x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float16x4;
+pub const WGPUVertexFormat_Float32: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float32;
+pub const WGPUVertexFormat_Float32x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float32x2;
+pub const WGPUVertexFormat_Float32x3: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float32x3;
+pub const WGPUVertexFormat_Float32x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Float32x4;
+pub const WGPUVertexFormat_Uint32: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint32;
+pub const WGPUVertexFormat_Uint32x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint32x2;
+pub const WGPUVertexFormat_Uint32x3: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint32x3;
+pub const WGPUVertexFormat_Uint32x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Uint32x4;
+pub const WGPUVertexFormat_Sint32: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint32;
+pub const WGPUVertexFormat_Sint32x2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint32x2;
+pub const WGPUVertexFormat_Sint32x3: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint32x3;
+pub const WGPUVertexFormat_Sint32x4: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Sint32x4;
+pub const WGPUVertexFormat_Unorm10_10_10_2: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm10_10_10_2;
+pub const WGPUVertexFormat_Unorm8x4BGRA: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Unorm8x4BGRA;
+pub const WGPUVertexFormat_Force32: WGPUVertexFormat = WGPUVertexFormat::WGPUVertexFormat_Force32;
 #[repr(C)]
 pub struct WGPUBindGroupEntry {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1643,11 +1928,18 @@ pub struct WGPUDepthStencilState {
     pub depthBiasSlopeScale: f32;
     pub depthBiasClamp: f32;
 }
-pub type WGPUOptionalBool = c_uint;
-pub const WGPUOptionalBool_False: WGPUOptionalBool = 0;
-pub const WGPUOptionalBool_True: WGPUOptionalBool = 1;
-pub const WGPUOptionalBool_Undefined: WGPUOptionalBool = 2;
-pub const WGPUOptionalBool_Force32: WGPUOptionalBool = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUOptionalBool {
+    WGPUOptionalBool_False = 0,
+    WGPUOptionalBool_True = 1,
+    WGPUOptionalBool_Undefined = 2,
+    WGPUOptionalBool_Force32 = 2147483647,
+}
+pub const WGPUOptionalBool_False: WGPUOptionalBool = WGPUOptionalBool::WGPUOptionalBool_False;
+pub const WGPUOptionalBool_True: WGPUOptionalBool = WGPUOptionalBool::WGPUOptionalBool_True;
+pub const WGPUOptionalBool_Undefined: WGPUOptionalBool = WGPUOptionalBool::WGPUOptionalBool_Undefined;
+pub const WGPUOptionalBool_Force32: WGPUOptionalBool = WGPUOptionalBool::WGPUOptionalBool_Force32;
 #[repr(C)]
 pub struct WGPUFutureWaitInfo {
     pub future: WGPUFuture;
@@ -1715,16 +2007,30 @@ pub struct WGPURequestAdapterOptions {
     pub backendType: WGPUBackendType;
     pub compatibleSurface: WGPUSurface;
 }
-pub type WGPUFeatureLevel = c_uint;
-pub const WGPUFeatureLevel_Undefined: WGPUFeatureLevel = 0;
-pub const WGPUFeatureLevel_Compatibility: WGPUFeatureLevel = 1;
-pub const WGPUFeatureLevel_Core: WGPUFeatureLevel = 2;
-pub const WGPUFeatureLevel_Force32: WGPUFeatureLevel = 2147483647;
-pub type WGPUPowerPreference = c_uint;
-pub const WGPUPowerPreference_Undefined: WGPUPowerPreference = 0;
-pub const WGPUPowerPreference_LowPower: WGPUPowerPreference = 1;
-pub const WGPUPowerPreference_HighPerformance: WGPUPowerPreference = 2;
-pub const WGPUPowerPreference_Force32: WGPUPowerPreference = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUFeatureLevel {
+    WGPUFeatureLevel_Undefined = 0,
+    WGPUFeatureLevel_Compatibility = 1,
+    WGPUFeatureLevel_Core = 2,
+    WGPUFeatureLevel_Force32 = 2147483647,
+}
+pub const WGPUFeatureLevel_Undefined: WGPUFeatureLevel = WGPUFeatureLevel::WGPUFeatureLevel_Undefined;
+pub const WGPUFeatureLevel_Compatibility: WGPUFeatureLevel = WGPUFeatureLevel::WGPUFeatureLevel_Compatibility;
+pub const WGPUFeatureLevel_Core: WGPUFeatureLevel = WGPUFeatureLevel::WGPUFeatureLevel_Core;
+pub const WGPUFeatureLevel_Force32: WGPUFeatureLevel = WGPUFeatureLevel::WGPUFeatureLevel_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUPowerPreference {
+    WGPUPowerPreference_Undefined = 0,
+    WGPUPowerPreference_LowPower = 1,
+    WGPUPowerPreference_HighPerformance = 2,
+    WGPUPowerPreference_Force32 = 2147483647,
+}
+pub const WGPUPowerPreference_Undefined: WGPUPowerPreference = WGPUPowerPreference::WGPUPowerPreference_Undefined;
+pub const WGPUPowerPreference_LowPower: WGPUPowerPreference = WGPUPowerPreference::WGPUPowerPreference_LowPower;
+pub const WGPUPowerPreference_HighPerformance: WGPUPowerPreference = WGPUPowerPreference::WGPUPowerPreference_HighPerformance;
+pub const WGPUPowerPreference_Force32: WGPUPowerPreference = WGPUPowerPreference::WGPUPowerPreference_Force32;
 /// Opaque: declared, not defined.
 pub struct WGPUSurfaceImpl;
 pub type WGPUSurface = CPtr<WGPUSurfaceImpl>;
@@ -1750,12 +2056,20 @@ pub struct WGPUTexelCopyTextureInfo {
     pub origin: WGPUOrigin3D;
     pub aspect: WGPUTextureAspect;
 }
-pub type WGPUTextureAspect = c_uint;
-pub const WGPUTextureAspect_Undefined: WGPUTextureAspect = 0;
-pub const WGPUTextureAspect_All: WGPUTextureAspect = 1;
-pub const WGPUTextureAspect_StencilOnly: WGPUTextureAspect = 2;
-pub const WGPUTextureAspect_DepthOnly: WGPUTextureAspect = 3;
-pub const WGPUTextureAspect_Force32: WGPUTextureAspect = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUTextureAspect {
+    WGPUTextureAspect_Undefined = 0,
+    WGPUTextureAspect_All = 1,
+    WGPUTextureAspect_StencilOnly = 2,
+    WGPUTextureAspect_DepthOnly = 3,
+    WGPUTextureAspect_Force32 = 2147483647,
+}
+pub const WGPUTextureAspect_Undefined: WGPUTextureAspect = WGPUTextureAspect::WGPUTextureAspect_Undefined;
+pub const WGPUTextureAspect_All: WGPUTextureAspect = WGPUTextureAspect::WGPUTextureAspect_All;
+pub const WGPUTextureAspect_StencilOnly: WGPUTextureAspect = WGPUTextureAspect::WGPUTextureAspect_StencilOnly;
+pub const WGPUTextureAspect_DepthOnly: WGPUTextureAspect = WGPUTextureAspect::WGPUTextureAspect_DepthOnly;
+pub const WGPUTextureAspect_Force32: WGPUTextureAspect = WGPUTextureAspect::WGPUTextureAspect_Force32;
 #[repr(C)]
 pub struct WGPUTextureComponentSwizzleDescriptor {
     pub chain: WGPUChainedStruct;
@@ -1774,12 +2088,20 @@ pub struct WGPUTextureDescriptor {
     pub viewFormatCount: usize;
     pub viewFormats: CPtr<WGPUTextureFormat>;
 }
-pub type WGPUTextureDimension = c_uint;
-pub const WGPUTextureDimension_Undefined: WGPUTextureDimension = 0;
-pub const WGPUTextureDimension_1D: WGPUTextureDimension = 1;
-pub const WGPUTextureDimension_2D: WGPUTextureDimension = 2;
-pub const WGPUTextureDimension_3D: WGPUTextureDimension = 3;
-pub const WGPUTextureDimension_Force32: WGPUTextureDimension = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUTextureDimension {
+    WGPUTextureDimension_Undefined = 0,
+    WGPUTextureDimension_1D = 1,
+    WGPUTextureDimension_2D = 2,
+    WGPUTextureDimension_3D = 3,
+    WGPUTextureDimension_Force32 = 2147483647,
+}
+pub const WGPUTextureDimension_Undefined: WGPUTextureDimension = WGPUTextureDimension::WGPUTextureDimension_Undefined;
+pub const WGPUTextureDimension_1D: WGPUTextureDimension = WGPUTextureDimension::WGPUTextureDimension_1D;
+pub const WGPUTextureDimension_2D: WGPUTextureDimension = WGPUTextureDimension::WGPUTextureDimension_2D;
+pub const WGPUTextureDimension_3D: WGPUTextureDimension = WGPUTextureDimension::WGPUTextureDimension_3D;
+pub const WGPUTextureDimension_Force32: WGPUTextureDimension = WGPUTextureDimension::WGPUTextureDimension_Force32;
 #[repr(C)]
 pub struct WGPUVertexBufferLayout {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1788,11 +2110,18 @@ pub struct WGPUVertexBufferLayout {
     pub attributeCount: usize;
     pub attributes: CPtr<WGPUVertexAttribute>;
 }
-pub type WGPUVertexStepMode = c_uint;
-pub const WGPUVertexStepMode_Undefined: WGPUVertexStepMode = 0;
-pub const WGPUVertexStepMode_Vertex: WGPUVertexStepMode = 1;
-pub const WGPUVertexStepMode_Instance: WGPUVertexStepMode = 2;
-pub const WGPUVertexStepMode_Force32: WGPUVertexStepMode = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUVertexStepMode {
+    WGPUVertexStepMode_Undefined = 0,
+    WGPUVertexStepMode_Vertex = 1,
+    WGPUVertexStepMode_Instance = 2,
+    WGPUVertexStepMode_Force32 = 2147483647,
+}
+pub const WGPUVertexStepMode_Undefined: WGPUVertexStepMode = WGPUVertexStepMode::WGPUVertexStepMode_Undefined;
+pub const WGPUVertexStepMode_Vertex: WGPUVertexStepMode = WGPUVertexStepMode::WGPUVertexStepMode_Vertex;
+pub const WGPUVertexStepMode_Instance: WGPUVertexStepMode = WGPUVertexStepMode::WGPUVertexStepMode_Instance;
+pub const WGPUVertexStepMode_Force32: WGPUVertexStepMode = WGPUVertexStepMode::WGPUVertexStepMode_Force32;
 #[repr(C)]
 pub struct WGPUBindGroupDescriptor {
     pub nextInChain: CPtr<WGPUChainedStruct>;
@@ -1918,25 +2247,52 @@ pub type WGPURenderBundleEncoder = CPtr<WGPURenderBundleEncoderImpl>;
 /// Opaque: declared, not defined.
 pub struct WGPURenderPassEncoderImpl;
 pub type WGPURenderPassEncoder = CPtr<WGPURenderPassEncoderImpl>;
-pub type WGPUBufferMapState = c_uint;
-pub const WGPUBufferMapState_Unmapped: WGPUBufferMapState = 1;
-pub const WGPUBufferMapState_Pending: WGPUBufferMapState = 2;
-pub const WGPUBufferMapState_Mapped: WGPUBufferMapState = 3;
-pub const WGPUBufferMapState_Force32: WGPUBufferMapState = 2147483647;
-pub type WGPUErrorFilter = c_uint;
-pub const WGPUErrorFilter_Validation: WGPUErrorFilter = 1;
-pub const WGPUErrorFilter_OutOfMemory: WGPUErrorFilter = 2;
-pub const WGPUErrorFilter_Internal: WGPUErrorFilter = 3;
-pub const WGPUErrorFilter_Force32: WGPUErrorFilter = 2147483647;
-pub type WGPUStatus = c_uint;
-pub const WGPUStatus_Success: WGPUStatus = 1;
-pub const WGPUStatus_Error: WGPUStatus = 2;
-pub const WGPUStatus_Force32: WGPUStatus = 2147483647;
-pub type WGPUWaitStatus = c_uint;
-pub const WGPUWaitStatus_Success: WGPUWaitStatus = 1;
-pub const WGPUWaitStatus_TimedOut: WGPUWaitStatus = 2;
-pub const WGPUWaitStatus_Error: WGPUWaitStatus = 3;
-pub const WGPUWaitStatus_Force32: WGPUWaitStatus = 2147483647;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUBufferMapState {
+    WGPUBufferMapState_Unmapped = 1,
+    WGPUBufferMapState_Pending = 2,
+    WGPUBufferMapState_Mapped = 3,
+    WGPUBufferMapState_Force32 = 2147483647,
+}
+pub const WGPUBufferMapState_Unmapped: WGPUBufferMapState = WGPUBufferMapState::WGPUBufferMapState_Unmapped;
+pub const WGPUBufferMapState_Pending: WGPUBufferMapState = WGPUBufferMapState::WGPUBufferMapState_Pending;
+pub const WGPUBufferMapState_Mapped: WGPUBufferMapState = WGPUBufferMapState::WGPUBufferMapState_Mapped;
+pub const WGPUBufferMapState_Force32: WGPUBufferMapState = WGPUBufferMapState::WGPUBufferMapState_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUErrorFilter {
+    WGPUErrorFilter_Validation = 1,
+    WGPUErrorFilter_OutOfMemory = 2,
+    WGPUErrorFilter_Internal = 3,
+    WGPUErrorFilter_Force32 = 2147483647,
+}
+pub const WGPUErrorFilter_Validation: WGPUErrorFilter = WGPUErrorFilter::WGPUErrorFilter_Validation;
+pub const WGPUErrorFilter_OutOfMemory: WGPUErrorFilter = WGPUErrorFilter::WGPUErrorFilter_OutOfMemory;
+pub const WGPUErrorFilter_Internal: WGPUErrorFilter = WGPUErrorFilter::WGPUErrorFilter_Internal;
+pub const WGPUErrorFilter_Force32: WGPUErrorFilter = WGPUErrorFilter::WGPUErrorFilter_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUStatus {
+    WGPUStatus_Success = 1,
+    WGPUStatus_Error = 2,
+    WGPUStatus_Force32 = 2147483647,
+}
+pub const WGPUStatus_Success: WGPUStatus = WGPUStatus::WGPUStatus_Success;
+pub const WGPUStatus_Error: WGPUStatus = WGPUStatus::WGPUStatus_Error;
+pub const WGPUStatus_Force32: WGPUStatus = WGPUStatus::WGPUStatus_Force32;
+#[repr(u32)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum WGPUWaitStatus {
+    WGPUWaitStatus_Success = 1,
+    WGPUWaitStatus_TimedOut = 2,
+    WGPUWaitStatus_Error = 3,
+    WGPUWaitStatus_Force32 = 2147483647,
+}
+pub const WGPUWaitStatus_Success: WGPUWaitStatus = WGPUWaitStatus::WGPUWaitStatus_Success;
+pub const WGPUWaitStatus_TimedOut: WGPUWaitStatus = WGPUWaitStatus::WGPUWaitStatus_TimedOut;
+pub const WGPUWaitStatus_Error: WGPUWaitStatus = WGPUWaitStatus::WGPUWaitStatus_Error;
+pub const WGPUWaitStatus_Force32: WGPUWaitStatus = WGPUWaitStatus::WGPUWaitStatus_Force32;
 pub const WGPUBufferUsage_None: WGPUBufferUsage = 0;
 pub const WGPUBufferUsage_MapRead: WGPUBufferUsage = 1;
 pub const WGPUBufferUsage_MapWrite: WGPUBufferUsage = 2;
