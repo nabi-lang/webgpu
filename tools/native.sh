@@ -18,6 +18,11 @@ version=29.0.1
 work=${1:-$root/target/native}
 mkdir -p "$work" native
 
+# Git Bash has sha256sum, macOS shasum.
+sha256() {
+	if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
+}
+
 case $(uname -s)-$(uname -m) in
 Darwin-arm64) target=aarch64-apple-darwin; lib=libwgpu_native.dylib ;;
 Linux-x86_64) target=x86_64-unknown-linux-gnu; lib=libwgpu_native.so ;;
@@ -70,7 +75,8 @@ $python tools/notices.py "$src" "$target" "$stage/THIRD-PARTY-NOTICES"
 
 tgz=wgpu-native-$version-$target.tgz
 (cd "$stage" && tar czf "$root/native/$tgz" LICENSE.MIT LICENSE.APACHE LICENSE.webgpu-headers THIRD-PARTY-NOTICES $(ls -d bin 2>/dev/null) lib)
-sum=$(shasum -a 256 "native/$tgz" | cut -d' ' -f1)
+sum=$(sha256 "native/$tgz")
+[ -n "$sum" ]
 printf '%s %s %s\n' "$target" "$sum" "$runtime" >"native/$target.sum"
 
 {
@@ -82,4 +88,4 @@ printf '%s %s %s\n' "$target" "$sum" "$runtime" >"native/$target.sum"
 	done
 	printf '    },\n    yanked: false,\n}\n'
 } >native/wgpu-native.nabion
-echo "native/wgpu-native.nabion sha256 $(shasum -a 256 native/wgpu-native.nabion | cut -d' ' -f1)"
+echo "native/wgpu-native.nabion sha256 $(sha256 native/wgpu-native.nabion)"

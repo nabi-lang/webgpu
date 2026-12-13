@@ -66,9 +66,11 @@ jobs:
         id: key
         run: |
           set -eu
-          h() { shasum -a 256 "$@" | shasum -a 256 | cut -c1-16; }
+          # Git Bash has sha256sum, macOS shasum.
+          s() { if command -v sha256sum > /dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
+          h() { s "$@" | s | cut -c1-16; }
           echo "wgpu=wgpu-native-$RUNNER_OS-$RUNNER_ARCH-$(h tools/native.sh tools/notices.py)-1" >> "$GITHUB_OUTPUT"
-          echo "sdl3=sdl3-$RUNNER_OS-$RUNNER_ARCH-$(shasum -a 256 ../sdl/tools/native.sh | cut -c1-16)-1" >> "$GITHUB_OUTPUT"
+          echo "sdl3=sdl3-$RUNNER_OS-$RUNNER_ARCH-$(s ../sdl/tools/native.sh | cut -c1-16)-1" >> "$GITHUB_OUTPUT"
       - name: Restore the wgpu-native archive
         id: wgpu
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -132,7 +134,8 @@ jobs:
           cp sdl-native/* ../sdl/native/
           rm -rf sdl-native
           point() {
-            sum=$(shasum -a 256 "$1/native/$2" | cut -d' ' -f1)
+            if command -v sha256sum > /dev/null; then sum=$(sha256sum "$1/native/$2"); else sum=$(shasum -a 256 "$1/native/$2"); fi
+            sum=${sum%% *}
             sed -E "s|(url: \"native/$2\", sha256: \")[0-9a-f]{64}|\1$sum|" "$1/nabi.nabion" > "$1/nabi.nabion.tmp"
             mv "$1/nabi.nabion.tmp" "$1/nabi.nabion"
             grep -q "$sum" "$1/nabi.nabion"
