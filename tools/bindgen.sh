@@ -24,9 +24,9 @@ gen() {
 		--const-type 'WGPU_WHOLE_MAP_SIZE=usize' -- "$@"
 	"$NABI" bindgen include/webgpu/wgpu.h --target "$t" -o "$dir/wgpu.nabi" \
 		--use pkg::sys=webgpu.h -- "$@"
-	# The first line is the module's doc.
+	# Every 64-bit target binds the same.
 	for f in "$dir/sys.nabi" "$dir/wgpu.nabi"; do
-		sed -e '1s,^// ,//! ,' -e "1s, for $t ([^)]*)\.\$, (the same for every 64-bit target).," "$f" >"$f.tmp"
+		sed -e "1s, for $t ([^)]*)\.\$, (the same for every 64-bit target).," "$f" >"$f.tmp"
 		mv "$f.tmp" "$f"
 	done
 }

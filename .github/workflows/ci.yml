@@ -1,0 +1,176 @@
+# Format, then wgpu-native and SDL3 (the sdl path dependency) built from
+# source and the package checked, tested and built on Linux and macOS.
+name: CI / Test the package
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dco:
+    name: DCO
+    uses: nabi-lang/.github/.github/workflows/reusable-dco.yml@v1.0.3
+
+  fmt:
+    name: Check format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Nabi from the nabi.nabion pin
+        uses: nabi-lang/.github/actions/install-nabi@v1.0.3
+        with:
+          pin: nabi.nabion
+      - name: Check format with nabi fmt
+        run: nabi fmt --check
+
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Clone path dependencies
+        uses: nabi-lang/.github/actions/clone-path-deps@v1.0.3
+      - name: Install Nabi from the nabi.nabion pin
+        uses: nabi-lang/.github/actions/install-nabi@v1.0.3
+        with:
+          pin: nabi.nabion
+      # Each tools/native.sh pins its source release; bump the suffix when
+      # the build environment below changes.
+      - name: Compute the native archive cache keys
+        id: key
+        run: |
+          set -eu
+          h() { shasum -a 256 "$@" | shasum -a 256 | cut -c1-16; }
+          echo "wgpu=wgpu-native-$RUNNER_OS-$RUNNER_ARCH-$(h tools/native.sh tools/notices.py)-1" >> "$GITHUB_OUTPUT"
+          echo "sdl3=sdl3-$RUNNER_OS-$RUNNER_ARCH-$(shasum -a 256 ../sdl/tools/native.sh | cut -c1-16)-1" >> "$GITHUB_OUTPUT"
+      - name: Restore the wgpu-native archive
+        id: wgpu
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.key.outputs.wgpu }}
+          path: |
+            native/*.tgz
+            native/*.sum
+            native/wgpu-native.nabion
+      # actions/cache paths must sit in the workspace: ../sdl/native moves
+      # through sdl-native/.
+      - name: Restore the SDL3 archive
+        id: sdl3
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.key.outputs.sdl3 }}
+          path: sdl-native
+      - name: Install the build dependencies (Linux)
+        if: runner.os == 'Linux' && (steps.wgpu.outputs.cache-hit != 'true' || steps.sdl3.outputs.cache-hit != 'true')
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends cmake ninja-build pkg-config clang libclang-dev \
+            libasound2-dev libpulse-dev libpipewire-0.3-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev \
+            libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev \
+            libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev \
+            libdbus-1-dev libibus-1.0-dev libudev-dev liburing-dev libfribidi-dev libthai-dev
+      - name: Install the build dependencies (macOS)
+        if: runner.os == 'macOS' && steps.sdl3.outputs.cache-hit != 'true'
+        run: command -v ninja > /dev/null || brew install ninja
+      - name: Build wgpu-native from source
+        if: steps.wgpu.outputs.cache-hit != 'true'
+        run: tools/native.sh "$RUNNER_TEMP/native"
+      - name: Save the wgpu-native archive
+        if: steps.wgpu.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.key.outputs.wgpu }}
+          path: |
+            native/*.tgz
+            native/*.sum
+            native/wgpu-native.nabion
+      - name: Build SDL3 from source
+        if: steps.sdl3.outputs.cache-hit != 'true'
+        run: |
+          set -eu
+          ../sdl/tools/native.sh "$RUNNER_TEMP/sdl-native"
+          mkdir -p sdl-native
+          cp ../sdl/native/*.tgz ../sdl/native/*.sum ../sdl/native/sdl3.nabion sdl-native/
+      - name: Save the SDL3 archive
+        if: steps.sdl3.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: ${{ steps.key.outputs.sdl3 }}
+          path: sdl-native
+      # The archives are not byte for byte the released ones, so each
+      # manifest takes the hash of the native file just built.
+      - name: Point the manifests at the archives built here
+        run: |
+          set -eu
+          cp sdl-native/* ../sdl/native/
+          rm -rf sdl-native
+          point() {
+            sum=$(shasum -a 256 "$1/native/$2" | cut -d' ' -f1)
+            sed -E "s|(url: \"native/$2\", sha256: \")[0-9a-f]{64}|\1$sum|" "$1/nabi.nabion" > "$1/nabi.nabion.tmp"
+            mv "$1/nabi.nabion.tmp" "$1/nabi.nabion"
+            grep -q "$sum" "$1/nabi.nabion"
+            cat "$1/native/$2"
+          }
+          point . wgpu-native.nabion
+          point ../sdl sdl3.nabion
+      # Lavapipe, Mesa's software Vulkan, gives the test an adapter.
+      - name: Install a software Vulkan driver (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends libvulkan1 mesa-vulkan-drivers
+      - name: Run nabi check
+        run: nabi check
+      - name: Run nabi test
+        run: nabi test
+      - name: Run nabi build
+        run: nabi build
+      # Opens a window on a GPU: built, never run.
+      - name: Build examples/triangle
+        working-directory: examples/triangle
+        run: nabi build
+
+  # The one required check: passes when every job passed or was skipped.
+  ci-gate:
+    name: CI gate
+    needs: [dco, fmt, test]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case $r in
+              success | skipped) ;;
+              *)
+                echo "::error::a gate job did not pass: $r"
+                exit 1
+                ;;
+            esac
+          done
