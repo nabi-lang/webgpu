@@ -33,4 +33,4 @@ pub use command::{Color, CommandBuffer, CommandEncoder, RenderPass};
 pub use device::{BUFFER_COPY_DST, BUFFER_INDEX, BUFFER_UNIFORM, BUFFER_VERTEX, BindGroup, Buffer, Device, Queue, ShaderModule};
 pub use instance::{Adapter, AdapterInfo, GpuError, Instance, backend_name};
 pub use pipeline::{BindGroupLayout, RenderPipeline};
-pub use surface::{PRESENT_FIFO, PRESENT_IMMEDIATE, PRESENT_MAILBOX, Surface, SurfaceSource, SurfaceTexture, TextureFormat, TextureView};
+pub use surface::{PRESENT_FIFO, PRESENT_IMMEDIATE, PRESENT_MAILBOX, PresentMode, Surface, SurfaceSource, SurfaceTexture, TextureFormat, TextureView};
