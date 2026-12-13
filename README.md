@@ -72,7 +72,11 @@ targets, and for Windows given `UCRT`). C enums are Nabi enums, except
 the ones wgpu.h adds values to (`WGPUSType`, `WGPUTextureFormat`,
 `WGPUFeatureName` and a few more), which stay integers. `tools/native.sh` builds wgpu-native from source for this host
 and packs the native archive in `native/`, with its licenses and the
-crate notices `tools/notices.py` writes.
+crate notices `tools/notices.py` writes. A
+`native-wgpu-native-v<version>` tag makes the release workflow
+(`.github/workflows/native.yml`) build every target's archive, attach
+them to a GitHub release and publish the native package `wgpu-native`
+to packages.nabi-lang.org.
 
 ## License
 
