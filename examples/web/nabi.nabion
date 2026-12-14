@@ -1,0 +1,12 @@
+Package {
+    name: "web",
+    version: "0.1.0",
+    nabi_version: "0.2.3",
+    toolchain: "0.2",
+    description: "The WGSL triangle in a browser: WebGPU on a canvas, drawn on each animation frame",
+    license: "MIT OR Apache-2.0",
+    publish: false,
+    deps: {
+        "webgpu": Dep::path("../.."),
+    },
+}

@@ -1,7 +1,8 @@
 # Format, then the package checked, tested and built on Linux (x86_64 and
 # aarch64), macOS and Windows against the published native packages
 # wgpu-native and sdl3 (the sdl path dependency's); native.yml builds
-# wgpu-native from source.
+# wgpu-native from source. The browser backend's JS glue is tested under
+# node, alone and with examples/web built for wasm32.
 name: CI / Test the package
 
 on:
@@ -78,10 +79,49 @@ jobs:
         working-directory: examples/triangle
         run: nabi build
 
+  # js/webgpu.mjs alone: no toolchain, a stand-in for WebGPU.
+  glue:
+    name: Test the JS glue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run the glue's tests
+        run: node --test tests/glue.mjs
+
+  # The browser backend: the package and examples/web built for
+  # wasm32-unknown-unknown, and the example run under node against a
+  # stand-in for WebGPU.
+  web:
+    name: Test the browser backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Resolved on every target, though only native builds use it.
+      - name: Clone path dependencies
+        uses: nabi-lang/.github/actions/clone-path-deps@v1.0.3
+      - name: Install Nabi from the nabi.nabion pin
+        uses: nabi-lang/.github/actions/install-nabi@v1.0.3
+        with:
+          pin: nabi.nabion
+      - name: Run nabi check for wasm32
+        run: nabi check --target wasm32-unknown-unknown
+      - name: Build examples/web
+        run: tools/web.sh
+      - name: Run the browser backend's tests
+        run: node --test tests/web.mjs
+
   # The one required check: passes when every job passed or was skipped.
   ci-gate:
     name: CI gate
-    needs: [dco, fmt, test]
+    needs: [dco, fmt, test, glue, web]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

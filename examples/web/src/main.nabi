@@ -1,0 +1,87 @@
+//! The triangle in a browser: a WGSL triangle spinning on a canvas,
+//! drawn on each animation frame. Build it for wasm32-unknown-unknown
+//! and serve index.html (see the README).
+
+use core::time::Instant;
+
+const SHADER: str = "
+struct U { angle: f32, aspect: f32, pulse: f32, pad: f32 };
+@group(0) @binding(0) var<uniform> u: U;
+
+struct V { @builtin(position) pos: vec4f, @location(0) col: vec3f };
+
+@vertex fn vs(@builtin(vertex_index) i: u32) -> V {
+    var p = array<vec2f, 3>(vec2f(0.0, 0.6), vec2f(-0.52, -0.3), vec2f(0.52, -0.3));
+    var c = array<vec3f, 3>(vec3f(1.0, 0.25, 0.2), vec3f(0.2, 0.9, 0.3), vec3f(0.25, 0.4, 1.0));
+    let s = sin(u.angle);
+    let k = cos(u.angle);
+    let q = p[i];
+    var o: V;
+    o.pos = vec4f((q.x * k - q.y * s) * u.aspect, q.x * s + q.y * k, 0.0, 1.0);
+    o.col = c[i] * u.pulse;
+    return o;
+}
+
+@fragment fn fs(v: V) -> @location(0) vec4f {
+    return vec4f(v.col, 1.0);
+}
+";
+
+fn main() throws {
+    let gpu = webgpu::Instance::new();
+    // "": the canvas the page passed to nabi.mjs's `load`.
+    let surface = try gpu.create_surface_from(webgpu::SurfaceSource::Canvas { selector: "" });
+    gpu.request_adapter_then(surface, |r, surface| match r {
+        adapter: webgpu::Adapter => {
+            let info = adapter.info();
+            println(f"adapter {info.vendor} {info.architecture} ({webgpu::backend_name(info.backend)})");
+            adapter.request_device_then(|d| match d {
+                device: webgpu::Device => draw(surface, adapter, device),
+                e: webgpu::GpuError => eprintln(f"triangle: {e}"),
+            });
+        },
+        e: webgpu::GpuError => eprintln(f"triangle: {e}"),
+    });
+}
+
+fn draw(surface: webgpu::Surface, adapter: webgpu::Adapter, device: webgpu::Device) {
+    let queue = device.queue();
+    let format = surface.preferred_format(ref adapter);
+    let (w, h) = surface.canvas_size();
+    surface.configure(ref device, format, w, h, webgpu::PRESENT_FIFO);
+    let shader = device.create_shader_module("triangle", SHADER);
+    let pipeline = device.create_render_pipeline("triangle", ref shader, "vs", "fs", format);
+    let uniforms = device.create_buffer("uniforms", 16, webgpu::BUFFER_UNIFORM | webgpu::BUFFER_COPY_DST);
+    let layout = pipeline.bind_group_layout(0);
+    let group = device.create_bind_group(ref layout, [uniforms.raw()]);
+    let start = Instant::now();
+    let frames = 0;
+    println(f"drawing into {w}x{h} ({format:?})");
+    webgpu::animate([ref w, ref h, ref frames] || {
+        // The page resizes the canvas with its window.
+        let (cw, ch) = surface.canvas_size();
+        if cw != w || ch != h {
+            (w, h) = (cw, ch);
+            surface.configure(ref device, format, w, h, webgpu::PRESENT_FIFO);
+        }
+        let t = start.elapsed().as_secs_f64();
+        let aspect = if w > 0 { h as f64 / w as f64 } else { 1.0 };
+        let u: List<f32> = [t as f32, aspect as f32, (0.75 + 0.25 * (t * 2.0).sin()) as f32, 0.0];
+        queue.write_buffer(ref uniforms, 0, u);
+        if let tex: webgpu::SurfaceTexture = try? surface.current_texture() ?? none {
+            let view = tex.view();
+            let enc = device.create_command_encoder();
+            using pass = enc.begin_render_pass(ref view, webgpu::Color { r: 0.05, g: 0.06, b: 0.09 }) {
+                pass.set_pipeline(ref pipeline);
+                pass.set_bind_group(0, ref group);
+                pass.draw(3, 1, 0, 0);
+            }
+            let cmds = enc.finish();
+            queue.submit(cmds);
+            surface.present();
+        }
+        frames += 1;
+        if frames == 1 { println("first frame drawn"); }
+        true
+    });
+}

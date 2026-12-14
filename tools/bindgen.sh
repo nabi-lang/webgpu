@@ -5,6 +5,8 @@
 # (and Windows, given UCRT) and fails when they differ. MSVC's enums are
 # int where the others' are unsigned int: every value fits both, the
 # layout and calls are the same, so Windows only differs in that sign.
+# wasm32 takes the same files: the size_t sentinels are written
+# `usize::MAX`, and there the functions import from js/webgpu.mjs.
 #
 #   NABI     the nabi to run (default: nabi)
 #   SYSROOT  a directory holding <target>/sysroot for cross targets
@@ -40,7 +42,12 @@ gen() {
 		--use pkg::sys=webgpu.h $ints -- "$@"
 	# Every 64-bit target binds the same; formatted as nabi fmt --check wants.
 	for f in "$dir/sys.nabi" "$dir/wgpu.nabi"; do
-		sed -e "1s, for $t ([^)]*)\.\$, (the same for every 64-bit target).," "$f" >"$f.tmp"
+		sed -e "1s, for $t ([^)]*)\.\$, (every 64-bit target and wasm32).," \
+			-e 's/: usize = 18446744073709551615;/: usize = usize::MAX;/' \
+			-e 's/length: 18446744073709551615/length: usize::MAX/g' \
+			-e '/^extern "C" {$/i\
+#[link(wasm_import_module = "webgpu")]
+' "$f" >"$f.tmp"
 		mv "$f.tmp" "$f"
 		"$NABI" fmt "$f"
 	done

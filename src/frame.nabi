@@ -1,0 +1,21 @@
+//! The frame loop.
+
+/// Call `frame` once a frame until it returns false.
+///
+/// In a browser each call is an animation frame
+/// (`requestAnimationFrame`), and `animate` returns at once: put nothing
+/// after it. `main` then returns, and the page keeps the program for the
+/// frames; whatever `frame` captures lives as long. Elsewhere it calls
+/// `frame` in a loop and returns after the last call: present with
+/// `PRESENT_FIFO` to pace it to the display, or pace it yourself.
+pub fn animate(frame: fn() -> bool) {
+    #[cfg(target_family = "wasm")]
+    {
+        let h = bare::ffi::Handle::<fn() -> bool>::new(frame);
+        unsafe { pkg::web::nabi_animate(h.as_ptr()) };
+    }
+    #[cfg(not(target_family = "wasm"))]
+    {
+        while frame() {}
+    }
+}
