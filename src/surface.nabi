@@ -19,6 +19,9 @@ pub const PRESENT_MAILBOX: PresentMode = sys::WGPUPresentMode_Mailbox;
 
 /// What a surface draws into, without SDL.
 pub enum SurfaceSource {
+    /// A canvas, in a browser: the page's `document.querySelector(selector)`,
+    /// or with "" the `canvas` it gave nabi.mjs's `load` options.
+    Canvas { selector: str; },
     /// A `CAMetalLayer*`.
     Metal { layer: CPtr<c_void>; },
     /// An X11 `Display*` and `Window`.
@@ -29,8 +32,19 @@ pub enum SurfaceSource {
     Win32 { hwnd: CPtr<c_void>; hinstance: CPtr<c_void>; },
 }
 
+/// `WGPUEmscriptenSurfaceSourceCanvasHTMLSelector`, as emscripten and
+/// Dawn chain it to a surface descriptor.
+#[repr(C)]
+struct CanvasSelector {
+    chain: sys::WGPUChainedStruct;
+    selector: sys::WGPUStringView;
+}
+
+const STYPE_CANVAS_SELECTOR: sys::WGPUSType = 0x00040000;
+
 impl Instance {
     /// A surface drawing into `window`.
+    #[cfg(not(target_family = "wasm"))]
     pub fn create_surface(self, ref window: sdl::Window) throws (GpuError) -> Surface {
         let source = match try window.native() catch e: sdl::SdlError { throw GpuError { what: "Window::native", message: f"{e}" } } {
             sdl::NativeHandle::Metal { layer } => SurfaceSource::Metal { layer },
@@ -45,6 +59,13 @@ impl Instance {
     pub fn create_surface_from(self, source: SurfaceSource) throws (GpuError) -> Surface {
         let chain = |s: sys::WGPUSType| sys::WGPUChainedStruct { next: CPtr::null(), sType: s };
         let raw = match source {
+            SurfaceSource::Canvas { selector } => {
+                if !cfg!(target_family = "wasm") {
+                    throw GpuError { what: "wgpuInstanceCreateSurface", message: "a canvas is a browser's: use another SurfaceSource here" };
+                }
+                let src = CanvasSelector { chain: chain(STYPE_CANVAS_SELECTOR), selector: pkg::text::view(selector) };
+                self.surface_with(CPtr::from_ptr(addr_of(src)).cast())
+            },
             SurfaceSource::Metal { layer } => {
                 let src = sys::WGPUSurfaceSourceMetalLayer { chain: chain(sys::WGPUSType_SurfaceSourceMetalLayer), layer };
                 self.surface_with(CPtr::from_ptr(addr_of(src)).cast())
@@ -144,8 +165,16 @@ impl Surface {
         }
     }
 
-    /// Show the frame drawn into the current texture.
+    /// Show the frame drawn into the current texture. In a browser the
+    /// page shows it when the animation frame ends.
     pub fn present(self) { _ = unsafe { sys::wgpuSurfacePresent(self.raw) }; }
+
+    /// The size of the canvas in pixels, its `width` and `height`
+    /// (browser only).
+    #[cfg(target_family = "wasm")]
+    pub fn canvas_size(self) -> (u32, u32) {
+        unsafe { (pkg::web::nabi_canvas_width(self.raw), pkg::web::nabi_canvas_height(self.raw)) }
+    }
 }
 
 impl Drop for Surface {

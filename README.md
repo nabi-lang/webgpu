@@ -12,10 +12,11 @@ the safe layer covers what a frame of drawing needs.
 nabi add webgpu sdl
 ```
 
-Needs Nabi 0.2.2 or later. The wgpu-native shared library comes with the
+Needs Nabi 0.2.3 or later. The wgpu-native shared library comes with the
 package (a native archive per target) and is copied next to your
 executable. Targets: aarch64-apple-darwin, x86_64-unknown-linux-gnu,
-aarch64-unknown-linux-gnu, x86_64-pc-windows-msvc.
+aarch64-unknown-linux-gnu, x86_64-pc-windows-msvc, and
+wasm32-unknown-unknown in a browser (below).
 
 ## Usage
 
@@ -60,9 +61,68 @@ Every object is released (`wgpu*Release`) when its owner drops it, and
 all are `!Send`. Callbacks from wgpu-native run on the thread that
 processes events and reach Nabi values through `bare::ffi::Handle`.
 
+`webgpu::animate(frame)` calls `frame` once a frame until it returns
+false: in a loop on the desktop, on each animation frame in a browser.
+
 `examples/triangle` draws a triangle that keyboard, mouse and gamepad
 move and tint, allocates garbage every frame, paces the collector with
 `gc::Frame` and prints its pauses once a second.
+
+## In a browser
+
+Built for `wasm32-unknown-unknown`, the same safe layer and `sys` run on
+the page's WebGPU (`navigator.gpu`): `js/webgpu.mjs` is the package's JS
+glue, which `nabi build` copies beside the program, and serves
+webgpu.h's functions over it. SDL is not used there; the surface is a
+canvas.
+
+```nabi ignore
+let gpu = webgpu::Instance::new();
+// "": the canvas the page gave nabi.mjs's `load`; else a CSS selector.
+let surface = try gpu.create_surface_from(webgpu::SurfaceSource::Canvas { selector: "" });
+gpu.request_adapter_then(surface, |a, surface| match a {
+    adapter: webgpu::Adapter => adapter.request_device_then(|d| match d {
+        device: webgpu::Device => {
+            let (w, h) = surface.canvas_size();
+            // configure, make the pipeline, ...
+            webgpu::animate(|| {
+                // draw one frame
+                true
+            });
+        },
+        e: webgpu::GpuError => eprintln(f"{e}"),
+    }),
+    e: webgpu::GpuError => eprintln(f"{e}"),
+});
+```
+
+```js
+import { load } from "./nabi.mjs";
+import glue from "./app.glue.mjs";
+const app = await load(fetch("app.wasm"), { glue, canvas: document.querySelector("canvas") });
+await app.run();
+```
+
+- A page cannot wait: `request_adapter` and `request_device` throw
+  there. `request_adapter_then`, `request_any_adapter_then` and
+  `request_device_then` take what to do next instead; on the desktop
+  they call it before they return, so one program serves both.
+- `animate` returns at once in a browser and `main` with it; the page
+  keeps the program, and what the frame captures, for the frames.
+- Uncaptured errors and a lost device go to the console.
+- Handles are indices into the glue's table, descriptors webgpu.h's
+  structs in linear memory. The glue has what the safe layer uses,
+  plus vertex and index buffers, viewports and scissors; another
+  webgpu.h function throws when it is called.
+- load options the glue reads: `canvas`, `gpu` (instead of
+  `navigator.gpu`) and `requestAnimationFrame`.
+
+`examples/web` is the triangle for a page. `tools/web.sh` builds it into
+`examples/web/dist` with its `index.html`; serve that directory
+(`python3 -m http.server -d examples/web/dist`) and open it in a browser
+with WebGPU. `node --test tests/glue.mjs` tests the glue alone, and
+`node --test tests/web.mjs` the built example against a stand-in for
+WebGPU.
 
 ## Regenerating the bindings
 

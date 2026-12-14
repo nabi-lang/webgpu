@@ -5,3 +5,4 @@ native/*.tgz
 native/*.sum
 *.log
 examples/*/target/
+examples/web/dist/

@@ -34,18 +34,59 @@ impl Instance {
     pub fn process_events(self) { unsafe { sys::wgpuInstanceProcessEvents(self.raw) } }
 
     /// An adapter (a GPU and its driver) that can present to `surface`,
-    /// high-performance first.
+    /// high-performance first. Waits for it, so not in a browser: there
+    /// use `request_adapter_then`.
     pub fn request_adapter(self, ref surface: Surface) throws (GpuError) -> Adapter {
         try self.adapter_for(surface.raw())
     }
 
     /// An adapter for drawing off screen (no surface), high-performance
-    /// first.
+    /// first. Waits for it, so not in a browser: there use
+    /// `request_any_adapter_then`.
     pub fn request_any_adapter(self) throws (GpuError) -> Adapter {
         try self.adapter_for(CPtr::null())
     }
 
+    /// `request_adapter` without waiting: `done` gets the adapter or the
+    /// error, and `surface` back. In a browser it runs after this
+    /// returns, once the page has the adapter; elsewhere before.
+    pub fn request_adapter_then(self, surface: Surface, done: fn(Adapter | GpuError, Surface)) {
+        let raw = surface.raw();
+        self.adapter_then(raw, |r| done(r, surface));
+    }
+
+    /// `request_any_adapter` without waiting, as `request_adapter_then`.
+    pub fn request_any_adapter_then(self, done: fn(Adapter | GpuError)) {
+        self.adapter_then(CPtr::null(), done);
+    }
+
+    fn adapter_then(self, surface: sys::WGPUSurface, done: fn(Adapter | GpuError)) {
+        let instance = self.raw;
+        let ran: List<bool> = [];
+        self.start_adapter(surface, |r| {
+            ran.push(true);
+            match r {
+                a: sys::WGPUAdapter => done(Adapter { raw: a, instance }),
+                m: str => done(GpuError { what: "wgpuInstanceRequestAdapter", message: m }),
+            }
+        });
+        if !cfg!(target_family = "wasm") { self.wait(ran); }
+    }
+
     fn adapter_for(self, surface: sys::WGPUSurface) throws (GpuError) -> Adapter {
+        if cfg!(target_family = "wasm") { throw cannot_wait("request_adapter"); }
+        let out: List<sys::WGPUAdapter | str> = [];
+        self.start_adapter(surface, |r| out.push(r));
+        self.wait(out);
+        match out[0] {
+            a: sys::WGPUAdapter => Adapter { raw: a, instance: self.raw },
+            m: str => throw GpuError { what: "wgpuInstanceRequestAdapter", message: m },
+        }
+    }
+
+    /// Ask for an adapter; `done` gets it, or the error's text, from
+    /// `on_adapter` (or the browser glue's `nabi_webgpu_adapter`).
+    fn start_adapter(self, surface: sys::WGPUSurface, done: fn(sys::WGPUAdapter | str)) {
         let opts = sys::WGPURequestAdapterOptions {
             nextInChain: CPtr::null(),
             featureLevel: sys::WGPUFeatureLevel_Core,
@@ -54,8 +95,7 @@ impl Instance {
             backendType: sys::WGPUBackendType_Undefined,
             compatibleSurface: surface,
         };
-        let out: List<sys::WGPUAdapter | str> = [];
-        let h = Handle::new(out);
+        let h = Handle::<fn(sys::WGPUAdapter | str)>::new(done);
         let info = sys::WGPURequestAdapterCallbackInfo {
             nextInChain: CPtr::null(),
             mode: sys::WGPUCallbackMode_AllowProcessEvents,
@@ -64,12 +104,6 @@ impl Instance {
             userdata2: CPtr::null(),
         };
         _ = unsafe { sys::wgpuInstanceRequestAdapter(self.raw, CPtr::from_ptr(addr_of(opts)), info) };
-        self.wait(out);
-        h.release();
-        match out[0] {
-            a: sys::WGPUAdapter => Adapter { raw: a, instance: self.raw },
-            m: str => throw GpuError { what: "wgpuInstanceRequestAdapter", message: m },
-        }
     }
 
     /// Process events until a callback put a result in `out`.
@@ -80,16 +114,23 @@ impl Instance {
     }
 }
 
+/// A browser's main thread cannot wait for the GPU.
+fn cannot_wait(what: str) -> GpuError {
+    GpuError { what, message: f"a browser cannot wait for it: use `{what}_then`" }
+}
+
 impl Drop for Instance {
     fn drop(ref self) { unsafe { sys::wgpuInstanceRelease(self.raw) } }
 }
 
-extern "C" fn on_adapter(status: sys::WGPURequestAdapterStatus, adapter: sys::WGPUAdapter, message: sys::WGPUStringView, ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
-    let out = unsafe { Handle::<List<sys::WGPUAdapter | str>>::from_ptr(ud1) }.get();
+pub(pkg) extern "C" fn on_adapter(status: sys::WGPURequestAdapterStatus, adapter: sys::WGPUAdapter, message: sys::WGPUStringView, ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
+    let h = unsafe { Handle::<fn(sys::WGPUAdapter | str)>::from_ptr(ud1) };
+    let done = h.get();
+    h.release();
     if status == sys::WGPURequestAdapterStatus_Success {
-        out.push(adapter);
+        done(adapter);
     } else {
-        out.push(f"status {status:?}: {read(message)}");
+        done(f"status {status:?}: {read(message)}");
     }
 }
 
@@ -162,8 +203,42 @@ impl Adapter {
     }
 
     /// A device with the default limits and no extra features. Errors
-    /// no `ErrorScope` catches go to stderr.
+    /// no `ErrorScope` catches go to stderr (the console in a browser).
+    /// Waits for it, so not in a browser: there use
+    /// `request_device_then`.
     pub fn request_device(self) throws (GpuError) -> Device {
+        if cfg!(target_family = "wasm") { throw cannot_wait("request_device"); }
+        let out: List<sys::WGPUDevice | str> = [];
+        self.start_device(|r| out.push(r));
+        while out.is_empty() {
+            unsafe { sys::wgpuInstanceProcessEvents(self.instance) };
+        }
+        match out[0] {
+            d: sys::WGPUDevice => Device::from_raw(d),
+            m: str => throw GpuError { what: "wgpuAdapterRequestDevice", message: m },
+        }
+    }
+
+    /// `request_device` without waiting: `done` gets the device or the
+    /// error. In a browser it runs after this returns, once the page has
+    /// the device; elsewhere before.
+    pub fn request_device_then(self, done: fn(Device | GpuError)) {
+        let ran: List<bool> = [];
+        self.start_device(|r| {
+            ran.push(true);
+            match r {
+                d: sys::WGPUDevice => done(Device::from_raw(d)),
+                m: str => done(GpuError { what: "wgpuAdapterRequestDevice", message: m }),
+            }
+        });
+        if !cfg!(target_family = "wasm") {
+            while ran.is_empty() {
+                unsafe { sys::wgpuInstanceProcessEvents(self.instance) };
+            }
+        }
+    }
+
+    fn start_device(self, done: fn(sys::WGPUDevice | str)) {
         let desc = sys::WGPUDeviceDescriptor {
             nextInChain: CPtr::null(),
             label: none_view(),
@@ -185,8 +260,7 @@ impl Adapter {
                 userdata2: CPtr::null(),
             },
         };
-        let out: List<sys::WGPUDevice | str> = [];
-        let h = Handle::new(out);
+        let h = Handle::<fn(sys::WGPUDevice | str)>::new(done);
         let info = sys::WGPURequestDeviceCallbackInfo {
             nextInChain: CPtr::null(),
             mode: sys::WGPUCallbackMode_AllowProcessEvents,
@@ -195,14 +269,6 @@ impl Adapter {
             userdata2: CPtr::null(),
         };
         _ = unsafe { sys::wgpuAdapterRequestDevice(self.raw, CPtr::from_ptr(addr_of(desc)), info) };
-        while out.is_empty() {
-            unsafe { sys::wgpuInstanceProcessEvents(self.instance) };
-        }
-        h.release();
-        match out[0] {
-            d: sys::WGPUDevice => Device::from_raw(d),
-            m: str => throw GpuError { what: "wgpuAdapterRequestDevice", message: m },
-        }
     }
 }
 
@@ -210,12 +276,14 @@ impl Drop for Adapter {
     fn drop(ref self) { unsafe { sys::wgpuAdapterRelease(self.raw) } }
 }
 
-extern "C" fn on_device(status: sys::WGPURequestDeviceStatus, device: sys::WGPUDevice, message: sys::WGPUStringView, ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
-    let out = unsafe { Handle::<List<sys::WGPUDevice | str>>::from_ptr(ud1) }.get();
+pub(pkg) extern "C" fn on_device(status: sys::WGPURequestDeviceStatus, device: sys::WGPUDevice, message: sys::WGPUStringView, ud1: CPtr<c_void>, _ud2: CPtr<c_void>) {
+    let h = unsafe { Handle::<fn(sys::WGPUDevice | str)>::from_ptr(ud1) };
+    let done = h.get();
+    h.release();
     if status == sys::WGPURequestDeviceStatus_Success {
-        out.push(device);
+        done(device);
     } else {
-        out.push(f"status {status:?}: {read(message)}");
+        done(f"status {status:?}: {read(message)}");
     }
 }
 

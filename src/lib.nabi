@@ -18,19 +18,28 @@
 //! ```
 //!
 //! WebGPU objects are `!Send`: use them on the thread that made them.
+//!
+//! Built for wasm32-unknown-unknown the same layer draws with the page's
+//! WebGPU through js/webgpu.mjs, on a canvas
+//! (`SurfaceSource::Canvas`). A page cannot wait, so there use the
+//! `_then` requests and `animate`, which also work on the desktop.
 
 pub mod sys;
 pub mod wgpu;
 
 mod command;
 mod device;
+mod frame;
 mod instance;
 mod pipeline;
 mod surface;
 mod text;
+#[cfg(target_family = "wasm")]
+mod web;
 
 pub use command::{Color, CommandBuffer, CommandEncoder, RenderPass};
 pub use device::{BUFFER_COPY_DST, BUFFER_INDEX, BUFFER_UNIFORM, BUFFER_VERTEX, BindGroup, Buffer, Device, Queue, ShaderModule};
+pub use frame::animate;
 pub use instance::{Adapter, AdapterInfo, GpuError, Instance, backend_name};
 pub use pipeline::{BindGroupLayout, RenderPipeline};
 pub use surface::{PRESENT_FIFO, PRESENT_IMMEDIATE, PRESENT_MAILBOX, PresentMode, Surface, SurfaceSource, SurfaceTexture, TextureFormat, TextureView};

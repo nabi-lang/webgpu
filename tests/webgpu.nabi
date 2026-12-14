@@ -47,3 +47,25 @@ fn device_buffer_pipeline() {
     queue.submit(cmds);
     _ = device.poll(true);
 }
+
+// The callback forms: on the desktop `done` runs before they return, and
+// `animate` loops until its frame says stop.
+#[test]
+fn then_and_animate() {
+    let gpu = pkg::Instance::new();
+    let got: List<str> = [];
+    gpu.request_any_adapter_then(|a| match a {
+        adapter: pkg::Adapter => adapter.request_device_then(|d| match d {
+            device: pkg::Device => got.push(f"device {!device.raw().is_null()}"),
+            e: pkg::GpuError => got.push(f"{e}"),
+        }),
+        e: pkg::GpuError => got.push(f"{e}"),
+    });
+    expect(got == ["device true"], f"then: {got:?}");
+    let frames: List<i64> = [];
+    pkg::animate(|| {
+        frames.push(frames.len() as i64);
+        frames.len() < 3
+    });
+    expect(frames == [0, 1, 2], f"animate: {frames:?}");
+}

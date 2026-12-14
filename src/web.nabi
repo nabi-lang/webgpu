@@ -1,0 +1,57 @@
+//! The browser backend's own imports and exports, beside webgpu.h's in
+//! `sys` and `wgpu`: js/webgpu.mjs serves them all (module "webgpu").
+//! Handles are its table's u32 indices, 0 for none; callbacks come back
+//! through the exports below, as the page's promises settle.
+
+use pkg::sys;
+use bare::alloc::{alloc_array, dealloc_array};
+use bare::ptr::{CPtr, Ptr};
+
+#[link(wasm_import_module = "webgpu")]
+extern "C" {
+    /// Call `nabi_webgpu_frame(frame)` from each animation frame until it
+    /// returns 0.
+    pub fn nabi_animate(frame: CPtr<c_void>);
+    /// The canvas's size in pixels (its `width` and `height`).
+    pub fn nabi_canvas_width(surface: sys::WGPUSurface) -> u32;
+    pub fn nabi_canvas_height(surface: sys::WGPUSurface) -> u32;
+}
+
+/// Memory for what the glue hands over (adapter info, surface formats,
+/// messages): `n` bytes, freed with `nabi_webgpu_free`.
+#[export_name("nabi_webgpu_alloc")]
+extern "C" fn alloc(n: usize) -> CPtr<u8> {
+    unsafe { alloc_array::<u8>(n) }
+}
+
+#[export_name("nabi_webgpu_free")]
+extern "C" fn free(p: CPtr<u8>, n: usize) {
+    if let q: Ptr<u8> = p.as_ptr() {
+        unsafe { dealloc_array(q, n) };
+    }
+}
+
+/// `wgpuInstanceRequestAdapter` settled: `ud` is its `userdata1`.
+#[export_name("nabi_webgpu_adapter")]
+extern "C" fn adapter(ud: CPtr<c_void>, status: sys::WGPURequestAdapterStatus, adapter: sys::WGPUAdapter, message: CPtr<c_char>, length: usize) {
+    pkg::instance::on_adapter(status, adapter, sys::WGPUStringView { data: message, length }, ud, CPtr::null());
+}
+
+/// `wgpuAdapterRequestDevice` settled: `ud` is its `userdata1`.
+#[export_name("nabi_webgpu_device")]
+extern "C" fn device(ud: CPtr<c_void>, status: sys::WGPURequestDeviceStatus, device: sys::WGPUDevice, message: CPtr<c_char>, length: usize) {
+    pkg::instance::on_device(status, device, sys::WGPUStringView { data: message, length }, ud, CPtr::null());
+}
+
+/// One animation frame of `animate`: 1 for another, 0 when done.
+#[export_name("nabi_webgpu_frame")]
+extern "C" fn frame(ud: CPtr<c_void>) -> u32 {
+    let h = unsafe { bare::ffi::Handle::<fn() -> bool>::from_ptr(ud) };
+    let f = h.get();
+    if f() {
+        1
+    } else {
+        h.release();
+        0
+    }
+}
