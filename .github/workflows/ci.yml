@@ -104,6 +104,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Resolved on every target, though only native builds use it.
+      - name: Clone path dependencies
+        uses: nabi-lang/.github/actions/clone-path-deps@v1.0.3
       - name: Install Nabi from the nabi.nabion pin
         uses: nabi-lang/.github/actions/install-nabi@v1.0.3
         with:
