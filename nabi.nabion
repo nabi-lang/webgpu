@@ -1,6 +1,6 @@
 Package {
     name: "webgpu",
-    version: "0.1.0",
+    version: "0.1.1",
     nabi_version: "0.2.3",
     toolchain: "0.2",
     description: "WebGPU for Nabi through wgpu-native: instance, surface, device, buffers, WGSL shaders, render pipelines, and the raw webgpu.h API",
