@@ -3,5 +3,6 @@
 .DS_Store
 native/*.tgz
 native/*.sum
+native/*.nabion
 *.log
 examples/*/target/

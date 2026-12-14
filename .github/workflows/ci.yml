@@ -1,6 +1,7 @@
-# Format, then wgpu-native and SDL3 (the sdl path dependency) built from
-# source and the package checked, tested and built on Linux (x86_64 and
-# aarch64), macOS and Windows.
+# Format, then the package checked, tested and built on Linux (x86_64 and
+# aarch64), macOS and Windows against the published native packages
+# wgpu-native and sdl3 (the sdl path dependency's); native.yml builds
+# wgpu-native from source.
 name: CI / Test the package
 
 on:
@@ -60,89 +61,6 @@ jobs:
         uses: nabi-lang/.github/actions/install-nabi@v1.0.3
         with:
           pin: nabi.nabion
-      # Each tools/native.sh pins its source release; bump the suffix when
-      # the build environment below changes.
-      - name: Compute the native archive cache keys
-        id: key
-        run: |
-          set -eu
-          # Git Bash has sha256sum, macOS shasum.
-          s() { if command -v sha256sum > /dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi; }
-          h() { s "$@" | s | cut -c1-16; }
-          echo "wgpu=wgpu-native-$RUNNER_OS-$RUNNER_ARCH-$(h tools/native.sh tools/notices.py)-1" >> "$GITHUB_OUTPUT"
-          echo "sdl3=sdl3-$RUNNER_OS-$RUNNER_ARCH-$(s ../sdl/tools/native.sh | cut -c1-16)-1" >> "$GITHUB_OUTPUT"
-      - name: Restore the wgpu-native archive
-        id: wgpu
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: ${{ steps.key.outputs.wgpu }}
-          path: |
-            native/*.tgz
-            native/*.sum
-            native/wgpu-native.nabion
-      # actions/cache paths must sit in the workspace: ../sdl/native moves
-      # through sdl-native/.
-      - name: Restore the SDL3 archive
-        id: sdl3
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: ${{ steps.key.outputs.sdl3 }}
-          path: sdl-native
-      - name: Install the build dependencies (Linux)
-        if: runner.os == 'Linux' && (steps.wgpu.outputs.cache-hit != 'true' || steps.sdl3.outputs.cache-hit != 'true')
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -yq --no-install-recommends cmake ninja-build pkg-config clang libclang-dev \
-            libasound2-dev libpulse-dev libpipewire-0.3-dev \
-            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev \
-            libxss-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols libdecor-0-dev \
-            libdrm-dev libgbm-dev libgl1-mesa-dev libgles2-mesa-dev libegl1-mesa-dev \
-            libdbus-1-dev libibus-1.0-dev libudev-dev liburing-dev libfribidi-dev libthai-dev
-      - name: Install the build dependencies (macOS)
-        if: runner.os == 'macOS' && steps.sdl3.outputs.cache-hit != 'true'
-        run: command -v ninja > /dev/null || brew install ninja
-      - name: Build wgpu-native from source
-        if: steps.wgpu.outputs.cache-hit != 'true'
-        run: tools/native.sh "$RUNNER_TEMP/native"
-      - name: Save the wgpu-native archive
-        if: steps.wgpu.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: ${{ steps.key.outputs.wgpu }}
-          path: |
-            native/*.tgz
-            native/*.sum
-            native/wgpu-native.nabion
-      - name: Build SDL3 from source
-        if: steps.sdl3.outputs.cache-hit != 'true'
-        run: |
-          set -eu
-          ../sdl/tools/native.sh "$RUNNER_TEMP/sdl-native"
-          mkdir -p sdl-native
-          cp ../sdl/native/*.tgz ../sdl/native/*.sum ../sdl/native/sdl3.nabion sdl-native/
-      - name: Save the SDL3 archive
-        if: steps.sdl3.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          key: ${{ steps.key.outputs.sdl3 }}
-          path: sdl-native
-      # The archives are not byte for byte the released ones, so each
-      # manifest takes the hash of the native file just built.
-      - name: Point the manifests at the archives built here
-        run: |
-          set -eu
-          cp sdl-native/* ../sdl/native/
-          rm -rf sdl-native
-          point() {
-            if command -v sha256sum > /dev/null; then sum=$(sha256sum "$1/native/$2"); else sum=$(shasum -a 256 "$1/native/$2"); fi
-            sum=${sum%% *}
-            sed -E "s|(url: \"native/$2\", sha256: \")[0-9a-f]{64}|\1$sum|" "$1/nabi.nabion" > "$1/nabi.nabion.tmp"
-            mv "$1/nabi.nabion.tmp" "$1/nabi.nabion"
-            grep -q "$sum" "$1/nabi.nabion"
-            cat "$1/native/$2"
-          }
-          point . wgpu-native.nabion
-          point ../sdl sdl3.nabion
       # Lavapipe, Mesa's software Vulkan, gives the test an adapter.
       - name: Install a software Vulkan driver (Linux)
         if: runner.os == 'Linux'
