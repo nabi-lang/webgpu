@@ -43,6 +43,12 @@ jobs:
         with:
           pin: nabi.nabion
 
+      # Lavapipe, Mesa's software Vulkan, gives the tests an adapter.
+      - name: Install a software Vulkan driver
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends libvulkan1 mesa-vulkan-drivers
+
       - name: Check the tag, tests and publish dry run
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
