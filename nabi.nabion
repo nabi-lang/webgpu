@@ -10,7 +10,7 @@ Package {
     categories: ["graphics", "game-development", "api-bindings"],
     links: "wgpu_native",
     deps: {
-        "sdl": Dep::path("../sdl", target: "cfg(not(target_family = \"wasm\"))"),
+        "sdl": Dep::path("../sdl", version: "^0.1", target: "cfg(not(target_family = \"wasm\"))"),
     },
     js: { modules: ["js/webgpu.mjs"] },
     native: {
