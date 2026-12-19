@@ -3,9 +3,11 @@
 //!
 //!     triangle [--garbage KiB] [--assets MiB] [--fps N] [--seconds S] [--budget ms] [--vsync] [--no-frame] [--no-overlay]
 //!
-//! Frames are paced to `--fps` (default 60) by sleeping, and presented
-//! without waiting for vertical blank unless `--vsync`: a frame's idle
-//! time is then known, and goes to the collector.
+//! Frames are paced to `--fps` (default 60) by sleeping, then spinning
+//! the last stretch, and presented without waiting for vertical blank: a
+//! frame's idle time is then known, and goes to the collector. With
+//! `--vsync` they wait for it; on a display at `--fps` that alone paces
+//! them.
 //! Esc quits. Space or gamepad South cycles the clear color. The arrow
 //! keys or the left stick move the triangle; the mouse position tints
 //! it; a mouse click or gamepad East reverses its spin. Every frame
@@ -20,6 +22,7 @@
 mod overlay;
 
 use bare::gc;
+use bare::ptr::Ptr;
 use core::time::{Duration, Instant};
 use std::env;
 use std::thread;
@@ -108,6 +111,94 @@ fn pct(xs: List<i64>, p: f64) -> i64 {
 
 fn ms(ns: i64) -> str { f"{ns as f64 / 1000000.0:.3}" }
 
+/// Run the frame loop's thread as user-interactive work, which macOS
+/// schedules ahead of background work, as it does an app's main thread.
+#[cfg(target_os = "macos")]
+fn interactive() {
+    unsafe { pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) };
+}
+
+#[cfg(not(target_os = "macos"))]
+fn interactive() {}
+
+#[cfg(target_os = "macos")]
+const QOS_CLASS_USER_INTERACTIVE: u32 = 0x21;
+
+#[cfg(target_os = "macos")]
+extern "C" {
+    fn pthread_set_qos_class_self_np(qos: u32, relpri: i32) -> i32;
+}
+
+/// The refresh rate of the display `window` is on; 0 when unknown.
+fn refresh_hz(window: sdl::Window) -> f64 {
+    let id = unsafe { sdl::sys::SDL_GetDisplayForWindow(window.raw()) };
+    if let p: Ptr<sdl::sys::SDL_DisplayMode> = unsafe { sdl::sys::SDL_GetCurrentDisplayMode(id) }.as_ptr() {
+        return unsafe { p.read() }.refresh_rate as f64;
+    }
+    0.0
+}
+
+/// Waits for a frame's deadline: sleeps in steps, then spins the last
+/// stretch. A sleep wakes late by a fixed part plus a share of its
+/// length: timer coalescing on macOS adds ~7-15% for a window in front
+/// and up to 50% for a process in the background; Windows and Linux add
+/// a fraction of a millisecond. Each step sleeps what is left less the
+/// largest lateness seen lately, so the steps close in on the deadline
+/// and the spin stays short.
+struct Pacer {
+    /// A sleep's lateness: `fixed_ns` plus `share` of its length, the
+    /// peaks lately; both decay.
+    fixed_ns: i64 = 0;
+    share: f64 = 0.5;
+    /// Every sleep's overshoot, and every frame's sleeps and spin.
+    overshoots: List<i64> = [];
+    steps: List<i64> = [];
+    spins: List<i64> = [];
+}
+
+/// What a step leaves before the deadline, the shortest sleep, and the
+/// cap on `fixed_ns`: a spin lasts about `SPIN_NS` plus `fixed_ns`, at
+/// most ~2 ms.
+const SPIN_NS: i64 = 250000;
+const MIN_SLEEP_NS: i64 = 200000;
+const MAX_FIXED_NS: i64 = 1500000;
+/// What the collector leaves before the deadline, paced by the clock.
+const CLOCK_MARGIN_NS: i64 = 1000000;
+/// Paced by the display, what the collector leaves before the next
+/// frame is due: a miss there costs a whole refresh.
+const DISPLAY_MARGIN_NS: i64 = 3000000;
+
+impl Pacer {
+    /// Return at `deadline` ns after `start`.
+    fn wait(ref self, start: Instant, deadline: i64) {
+        let n = 0;
+        loop {
+            let left = deadline - start.elapsed().as_ns();
+            let want = ((left - SPIN_NS - self.fixed_ns) as f64 / (1.0 + self.share)) as i64;
+            if want < MIN_SLEEP_NS { break; }
+            let t = Instant::now();
+            thread::sleep(Duration::ns(want));
+            let over = (t.elapsed().as_ns() - want).max(0);
+            self.overshoots.push(over);
+            // A long sleep's excess is the share's, a short one's the
+            // fixed part's.
+            let excess = over - self.fixed_ns - (self.share * want as f64) as i64;
+            if excess > 0 && want >= 4000000 {
+                self.share = ((over - self.fixed_ns) as f64 / want as f64).min(1.0);
+            } else if excess > 0 {
+                self.fixed_ns = (self.fixed_ns + excess).min(MAX_FIXED_NS);
+            }
+            self.share *= 0.99;
+            self.fixed_ns = (self.fixed_ns - 5000).max(0);
+            n += 1;
+        }
+        let s = Instant::now();
+        while start.elapsed().as_ns() < deadline {}
+        self.steps.push(n);
+        self.spins.push(s.elapsed().as_ns());
+    }
+}
+
 /// What one frame of the overlay shows.
 struct Stats {
     backend: str;
@@ -179,6 +270,7 @@ fn main() throws {
     using ctx = try sdl::init(sdl::INIT_VIDEO | sdl::INIT_GAMEPAD),
     window = try sdl::Window::new("nabi triangle", 960, 640, sdl::WINDOW_RESIZABLE | sdl::WINDOW_HIGH_PIXEL_DENSITY) {
         println(f"sdl {sdl::platform()}, flags {ctx.flags()}");
+        interactive();
         window.raise();
         let gpu = webgpu::Instance::new();
         let surface = try gpu.create_surface(ref window);
@@ -188,7 +280,14 @@ fn main() throws {
         let device = try adapter.request_device();
         let queue = device.queue();
         let format = surface.preferred_format(ref adapter);
+        // `--vsync` with the display at `--fps`: presenting paces the
+        // frames, and the pacer stays out. The pacer is the default:
+        // macOS hands out drawables with more jitter than it sleeps.
+        let hz = refresh_hz(window);
+        let display = opt.vsync && (hz - opt.fps as f64).abs() < 0.5;
         let present = if opt.vsync { webgpu::PRESENT_FIFO } else { webgpu::PRESENT_IMMEDIATE };
+        let pacing = if display { f"display ({hz:.2} Hz)" } else { f"sleep, then spin{if opt.vsync { ", vsync" } else { "" }}" };
+        println(f"pacing: {pacing}, {opt.fps} fps");
         let (pw, ph) = window.size_in_pixels();
         surface.configure(ref device, format, pw as u32, ph as u32, present);
 
@@ -237,6 +336,7 @@ fn main() throws {
         let sec_start = Instant::now();
         let prev = Instant::now();
         let f: i64 = 0;
+        let pacer = Pacer {};
 
         // What the overlay shows: the last frame's FrameGc, the last
         // second's totals, and pause time per frame for 120 frames.
@@ -364,22 +464,23 @@ fn main() throws {
                 surface.configure(ref device, format, w as u32, h as u32, present);
             }
 
-            renders.push(Instant::now().duration_since(r0).as_ns());
+            let r1 = Instant::now();
+            renders.push(r1.duration_since(r0).as_ns());
             let in_pauses = gc::counters().pause_total_ns;
 
-            // Pace to the tick; what is left goes to the collector.
-            let next = (f + 1) * tick;
-            let now = start.elapsed().as_ns();
+            // What is left of the tick goes to the collector, short of a
+            // margin so it ends before the wait starts. Paced by the
+            // display, the next frame is due a tick after this one's
+            // acquire or present returned, close to `r1`.
+            let next = if display { r1.duration_since(start).as_ns() + tick } else { (f + 1) * tick };
+            let margin = if display { DISPLAY_MARGIN_NS } else { CLOCK_MARGIN_NS };
             works.push(Instant::now().duration_since(t0).as_ns());
-            let idle_ms = if next > now { (next - now) as f64 / 1000000.0 } else { 0.0 };
+            let left = next - margin - start.elapsed().as_ns();
+            let idle_ms = if left > 0 { left as f64 / 1000000.0 } else { 0.0 };
             in_frame.push(in_pauses as i64);
             let g = frame.end(if opt.pace_gc { idle_ms } else { 0.0 });
             history[f as usize % HISTORY] = g.pause_ns;
             last = g;
-            let after = start.elapsed().as_ns();
-            // Sleep overshoots by up to ~2 ms: sleep short, then spin.
-            if next - after > 2000000 { thread::sleep(Duration::ns(next - after - 2000000)); }
-            while start.elapsed().as_ns() < next {}
             f += 1;
 
             for p in gc::last_pauses() {
@@ -409,6 +510,16 @@ fn main() throws {
                 sec_start = Instant::now();
             }
             if opt.seconds > 0.0 && start.elapsed().as_secs_f64() >= opt.seconds { running = false; }
+
+            // Last, so the bookkeeping above is part of the frame, not
+            // of the next frame's interval.
+            if running && !display {
+                pacer.wait(start, next);
+            } else if running && t0.elapsed().as_ns() < tick / 2 {
+                // Presenting did not wait (no display to wait for, as in
+                // a disconnected remote session): pace by the clock.
+                pacer.wait(start, t0.duration_since(start).as_ns() + tick);
+            }
         }
 
         // Drop the first second: startup and the asset build.
@@ -430,6 +541,13 @@ fn main() throws {
         println(f"frame interval: p50 {ms(pct(iv, 0.5))} p99 {ms(pct(iv, 0.99))} p99.9 {ms(pct(iv, 0.999))} max {ms(pct(iv, 1.0))} ms");
         println(f"frame work: p50 {ms(pct(wk, 0.5))} p99 {ms(pct(wk, 0.99))} p99.9 {ms(pct(wk, 0.999))} max {ms(pct(wk, 1.0))} ms");
         println(f"render (acquire, encode, submit, present): p50 {ms(pct(rd, 0.5))} p99 {ms(pct(rd, 0.99))} p99.9 {ms(pct(rd, 0.999))} max {ms(pct(rd, 1.0))} ms");
+        let (so, st, sp) = (pacer.overshoots, pacer.steps, pacer.spins);
+        so.sort();
+        st.sort();
+        sp.sort();
+        if !sp.is_empty() {
+            println(f"pacer: sleeps per frame p50 {pct(st, 0.5)} max {pct(st, 1.0)}, overshoot p50 {ms(pct(so, 0.5))} p99 {ms(pct(so, 0.99))} max {ms(pct(so, 1.0))} ms, spin p50 {ms(pct(sp, 0.5))} p99 {ms(pct(sp, 0.99))} max {ms(pct(sp, 1.0))} ms");
+        }
         let worst: List<(i64, usize)> = [];
         for (i, w) in works.enumerate() { worst.push((w, i)); }
         worst.sort_by_key(|t: (i64, usize)| -t.0);

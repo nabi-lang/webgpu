@@ -70,7 +70,10 @@ the collector with `gc::Frame`. On screen it shows the last frame's
 `FrameGc`, the last second's pauses and a 120-frame graph of pause time
 per frame, in a built-in 5x7 bitmap font drawn as instanced quads from
 storage buffers (`BUFFER_STORAGE`); `--seconds S` quits after S seconds
-and prints pause and frame time percentiles.
+and prints pause and frame time percentiles. Frames are paced to `--fps`
+by sleeping in steps that close in on the deadline, then spinning a
+fraction of a millisecond. `--vsync` presents in step with the display,
+which alone paces them when it runs at `--fps`.
 
 ## In a browser
 
