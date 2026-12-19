@@ -38,7 +38,7 @@ mod text;
 mod web;
 
 pub use command::{Color, CommandBuffer, CommandEncoder, RenderPass};
-pub use device::{BUFFER_COPY_DST, BUFFER_INDEX, BUFFER_UNIFORM, BUFFER_VERTEX, BindGroup, Buffer, Device, Queue, ShaderModule};
+pub use device::{BUFFER_COPY_DST, BUFFER_INDEX, BUFFER_STORAGE, BUFFER_UNIFORM, BUFFER_VERTEX, BindGroup, Buffer, Device, Queue, ShaderModule};
 pub use frame::animate;
 pub use instance::{Adapter, AdapterInfo, GpuError, Instance, backend_name};
 pub use pipeline::{BindGroupLayout, RenderPipeline};
