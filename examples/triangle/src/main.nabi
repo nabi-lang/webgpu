@@ -1,7 +1,7 @@
 //! A window, a clear color and a WGSL triangle, driven by input, with
 //! the collector paced to the frame (`gc::Frame`).
 //!
-//!     triangle [--garbage KiB] [--assets MiB] [--fps N] [--seconds S] [--budget ms] [--vsync] [--no-frame]
+//!     triangle [--garbage KiB] [--assets MiB] [--fps N] [--seconds S] [--budget ms] [--vsync] [--no-frame] [--no-overlay]
 //!
 //! Frames are paced to `--fps` (default 60) by sleeping, and presented
 //! without waiting for vertical blank unless `--vsync`: a frame's idle
@@ -13,6 +13,11 @@
 //! `--assets` MiB (default 16) of long-lived ones. Once a second the
 //! console and the title show the frame rate and the collector's
 //! pauses; `--seconds` quits after that long and prints percentiles.
+//! On screen, the last frame's `FrameGc`, the last second's totals and
+//! a 120-frame graph of pause time per frame, in a built-in bitmap font
+//! (`overlay`); `--no-overlay` leaves them out.
+
+mod overlay;
 
 use bare::gc;
 use core::time::{Duration, Instant};
@@ -63,6 +68,7 @@ struct Options {
     budget_ms: f64 = 1.0;
     vsync: bool = false;
     pace_gc: bool = true;
+    overlay: bool = true;
 }
 
 fn options() -> Options {
@@ -70,8 +76,12 @@ fn options() -> Options {
     let a = env::args();
     let i = 1usize;
     while i < a.len() {
-        if a[i] == "--vsync" || a[i] == "--no-frame" {
-            if a[i] == "--vsync" { o.vsync = true; } else { o.pace_gc = false; }
+        if a[i] == "--vsync" || a[i] == "--no-frame" || a[i] == "--no-overlay" {
+            match a[i] {
+                "--vsync" => o.vsync = true,
+                "--no-frame" => o.pace_gc = false,
+                _ => o.overlay = false,
+            }
             i += 1;
             continue;
         }
@@ -98,6 +108,72 @@ fn pct(xs: List<i64>, p: f64) -> i64 {
 
 fn ms(ns: i64) -> str { f"{ns as f64 / 1000000.0:.3}" }
 
+/// What one frame of the overlay shows.
+struct Stats {
+    backend: str;
+    fps: i64;
+    sec: str;
+    last: gc::FrameGc;
+    interval_ns: i64;
+    garbage_kib: i64;
+    budget_ms: f64;
+    pace_gc: bool;
+    /// Pause time per frame, a ring; `at` is the oldest entry.
+    history: List<u64>;
+    at: usize;
+    budget_ns: u64;
+}
+
+/// The stats panel: text lines, then the pause graph with the budget
+/// marked. Bars are green within the budget, amber within twice it,
+/// red past that; the graph is full at twice the budget.
+fn draw_stats(hud: overlay::Overlay, density: f64, s: Stats) {
+    hud.scale = (density * 1.5 + 0.5).floor().max(1.0);
+    hud.clear();
+    let l = hud.line();
+    let u = hud.scale;
+    let (x0, y0) = (8.0 * density, 8.0 * density);
+    let bar = 1.5 * u;
+    let gh = 40.0 * u;
+    let mode = if s.pace_gc { f"gc::Frame budget {s.budget_ms} ms" } else { "collector defaults" };
+    let g = s.last;
+    let lines: List<str> = [
+        f"nabi triangle  {s.backend}  {s.fps} fps  frame {ms(s.interval_ns)} ms",
+        f"FrameGc: {g.pauses} pauses, max {ms(g.max_pause_ns as i64)} ms, alloc {g.allocated / 1024} KiB, young {g.young_used * 100.0:.0}%",
+        s.sec,
+        f"garbage {s.garbage_kib} KiB/frame, {mode}",
+        f"pause time per frame, last {s.history.len()} (full {ms(s.budget_ns as i64 * 2)} ms)",
+    ];
+    let cols = 0usize;
+    for t in lines { if t.len() > cols { cols = t.len(); } }
+    let w = (cols as f64 * 6.0 * u).max(s.history.len() as f64 * bar) + 8.0 * u;
+    let h = lines.len() as f64 * l + gh + 12.0 * u;
+    hud.rect(x0, y0, w, h, 0.02, 0.02, 0.03);
+    let (tx, ty) = (x0 + 4.0 * u, y0 + 4.0 * u);
+    for (i, t) in lines.enumerate() {
+        // The FrameGc line stands out.
+        let (r, g, b) = if i == 1 { (0.95, 0.95, 0.55) } else { (0.85, 0.85, 0.85) };
+        _ = hud.text(tx, ty + i as f64 * l, t, r, g, b);
+    }
+    let gy = ty + lines.len() as f64 * l + 2.0 * u;
+    hud.rect(tx, gy, s.history.len() as f64 * bar, gh, 0.08, 0.08, 0.10);
+    let full = (s.budget_ns * 2).max(1) as f64;
+    let n = s.history.len();
+    for k in 0..n {
+        let ns = s.history[(s.at + k) % n];
+        if ns == 0 { continue; }
+        let bh = (ns as f64 / full).min(1.0) * gh;
+        let (r, gr, b) = if ns <= s.budget_ns { (0.25, 0.85, 0.35) } else if ns <= s.budget_ns * 2 { (0.95, 0.70, 0.15) } else { (0.95, 0.25, 0.20) };
+        hud.rect(tx + k as f64 * bar, gy + gh - bh, (bar - 1.0).max(1.0), bh.max(1.0), r, gr, b);
+    }
+    // The budget line, and the scale.
+    hud.rect(tx, gy + gh / 2.0, n as f64 * bar, (u / 2.0).max(1.0), 0.6, 0.6, 0.7);
+    let lx = tx + n as f64 * bar + 2.0 * u;
+    _ = hud.text(lx, gy, f"{ms(s.budget_ns as i64 * 2)} ms", 0.6, 0.6, 0.7);
+    _ = hud.text(lx, gy + gh / 2.0 - 4.0 * u, f"{ms(s.budget_ns as i64)} ms budget", 0.6, 0.6, 0.7);
+    _ = hud.text(lx, gy + gh - 8.0 * u, "0", 0.6, 0.6, 0.7);
+}
+
 fn main() throws {
     let opt = options();
     using ctx = try sdl::init(sdl::INIT_VIDEO | sdl::INIT_GAMEPAD),
@@ -121,6 +197,8 @@ fn main() throws {
         let uniforms = device.create_buffer("uniforms", 32, webgpu::BUFFER_UNIFORM | webgpu::BUFFER_COPY_DST);
         let layout = pipeline.bind_group_layout(0);
         let group = device.create_bind_group(ref layout, [uniforms.raw()]);
+        let hud = overlay::Overlay::new(ref device, ref queue, format);
+        let backend = webgpu::backend_name(info.backend).to_uppercase();
 
         // Long-lived data the collector must keep tracing.
         let assets: List<List<str>> = [];
@@ -154,10 +232,22 @@ fn main() throws {
         let pauses: List<i64> = [];
         let kinds: Dict<str, List<i64>> = Dict::new();
         let last_pause = gc::counters().pauses;
+        let startup_pauses = 0;
         let (sec_frames, sec_pauses, sec_max, sec_alloc, sec_over, sec_forced) = (0, 0u64, 0u64, 0u64, 0, 0);
         let sec_start = Instant::now();
         let prev = Instant::now();
         let f: i64 = 0;
+
+        // What the overlay shows: the last frame's FrameGc, the last
+        // second's totals, and pause time per frame for 120 frames.
+        const HISTORY: usize = 120;
+        let history: List<u64> = List::with_capacity(HISTORY);
+        for _ in 0..HISTORY { history.push(0u64); }
+        let last = gc::FrameGc { pauses: 0, pause_ns: 0, max_pause_ns: 0, allocated: 0, young_used: 0.0, collected: false, forced: false, over_budget: false };
+        let shown_sec = "";
+        let shown_fps = 0;
+        let budget_ns = (opt.budget_ms * 1000000.0) as u64;
+        let (stick_left, last_motion) = (false, Instant::now());
 
         while running {
             let t0 = Instant::now();
@@ -178,6 +268,10 @@ fn main() throws {
                         if k.key == sdl::KEY_DOWN { down = k.down; }
                     },
                     m: sdl::MouseMotion => {
+                        if last_motion.elapsed().as_ns() >= 500000000 {
+                            println(f"input: mouse at {m.x:.0},{m.y:.0}");
+                            last_motion = Instant::now();
+                        }
                         let (w, h) = window.size();
                         tint_r = m.x as f64 / w as f64;
                         tint_g = m.y as f64 / h as f64;
@@ -208,6 +302,11 @@ fn main() throws {
                         let v = a.value as f64 / 32768.0;
                         if a.axis == sdl::AXIS_LEFTX { stick_x = if v.abs() < 0.15 { 0.0 } else { v }; }
                         if a.axis == sdl::AXIS_LEFTY { stick_y = if v.abs() < 0.15 { 0.0 } else { v }; }
+                        let moved = stick_x != 0.0 || stick_y != 0.0;
+                        if moved != stick_left {
+                            println(f"input: gamepad {a.id} left stick {if moved { "moved" } else { "centered" }}");
+                            stick_left = moved;
+                        }
                     },
                     _ => {},
                 }
@@ -234,6 +333,19 @@ fn main() throws {
             let u: List<f32> = [tint_r as f32, tint_g as f32, tint_b as f32, tint_a as f32, x as f32, y as f32, angle as f32, aspect as f32];
             queue.write_buffer(ref uniforms, 0, u);
 
+            if opt.overlay {
+                let (pw, ph) = window.size_in_pixels();
+                let (lw, _) = window.size();
+                let density = if lw > 0 { pw as f64 / lw as f64 } else { 1.0 };
+                draw_stats(hud, density, Stats {
+                    backend, fps: shown_fps, sec: shown_sec, last,
+                    interval_ns: if intervals.is_empty() { 0 } else { intervals[intervals.len() - 1] },
+                    garbage_kib: opt.garbage_kib, budget_ms: opt.budget_ms, pace_gc: opt.pace_gc,
+                    history, at: f as usize % HISTORY, budget_ns,
+                });
+                hud.upload(ref queue, pw as f64, ph as f64);
+            }
+
             let r0 = Instant::now();
             if let tex: webgpu::SurfaceTexture = try surface.current_texture() {
                 let view = tex.view();
@@ -242,6 +354,7 @@ fn main() throws {
                     pass.set_pipeline(ref pipeline);
                     pass.set_bind_group(0, ref group);
                     pass.draw(3, 1, 0, 0);
+                    if opt.overlay { hud.draw(ref pass); }
                 }
                 let cmds = enc.finish();
                 queue.submit(cmds);
@@ -261,6 +374,8 @@ fn main() throws {
             let idle_ms = if next > now { (next - now) as f64 / 1000000.0 } else { 0.0 };
             in_frame.push(in_pauses as i64);
             let g = frame.end(if opt.pace_gc { idle_ms } else { 0.0 });
+            history[f as usize % HISTORY] = g.pause_ns;
+            last = g;
             let after = start.elapsed().as_ns();
             // Sleep overshoots by up to ~2 ms: sleep short, then spin.
             if next - after > 2000000 { thread::sleep(Duration::ns(next - after - 2000000)); }
@@ -269,11 +384,13 @@ fn main() throws {
 
             for p in gc::last_pauses() {
                 if p.number >= last_pause {
+                    last_pause = p.number + 1;
+                    // Like the frame times, skip the first second.
+                    if f <= opt.fps { startup_pauses += 1; continue; }
                     pauses.push(p.ns as i64);
                     let k = f"{p.kind:?}";
                     if !kinds.contains_key(k) { kinds[k] = []; }
                     kinds[k].push(p.ns as i64);
-                    last_pause = p.number + 1;
                 }
             }
             sec_frames += 1;
@@ -285,6 +402,8 @@ fn main() throws {
             if sec_start.elapsed().as_ns() >= 1000000000 {
                 let line = f"{sec_frames} fps | gc {sec_pauses} pauses, max {ms(sec_max as i64)} ms, {sec_over} over budget, {sec_forced} forced | alloc {sec_alloc / 1024} KiB/s | young {g.young_used * 100.0:.0}%";
                 println(line);
+                shown_fps = sec_frames;
+                shown_sec = f"last 1 s: {sec_pauses} pauses, max {ms(sec_max as i64)} ms, {sec_over} over budget, {sec_forced} forced";
                 window.set_title(f"nabi triangle | {line}");
                 (sec_frames, sec_pauses, sec_max, sec_alloc, sec_over, sec_forced) = (0, 0u64, 0u64, 0u64, 0, 0);
                 sec_start = Instant::now();
@@ -303,7 +422,7 @@ fn main() throws {
         pauses.sort();
         let mode = if opt.pace_gc { f"gc::Frame budget {opt.budget_ms} ms" } else { "collector defaults" };
         println(f"frames {f}, garbage {opt.garbage_kib} KiB/frame, assets {opt.assets_mib} MiB, {mode}, {opt.fps} fps");
-        println(f"gc pauses {pauses.len()}: p50 {ms(pct(pauses, 0.5))} p99 {ms(pct(pauses, 0.99))} max {ms(pct(pauses, 1.0))} ms");
+        println(f"gc pauses {pauses.len()} after the first second ({startup_pauses} in it): p50 {ms(pct(pauses, 0.5))} p99 {ms(pct(pauses, 0.99))} max {ms(pct(pauses, 1.0))} ms");
         for (k, v) in kinds {
             v.sort();
             println(f"  {k}: {v.len()}, p50 {ms(pct(v, 0.5))} p99 {ms(pct(v, 0.99))} max {ms(pct(v, 1.0))} ms");

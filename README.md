@@ -65,8 +65,12 @@ processes events and reach Nabi values through `bare::ffi::Handle`.
 false: in a loop on the desktop, on each animation frame in a browser.
 
 `examples/triangle` draws a triangle that keyboard, mouse and gamepad
-move and tint, allocates garbage every frame, paces the collector with
-`gc::Frame` and prints its pauses once a second.
+move and tint, allocates garbage every frame (`--garbage KiB`) and paces
+the collector with `gc::Frame`. On screen it shows the last frame's
+`FrameGc`, the last second's pauses and a 120-frame graph of pause time
+per frame, in a built-in 5x7 bitmap font drawn as instanced quads from
+storage buffers (`BUFFER_STORAGE`); `--seconds S` quits after S seconds
+and prints pause and frame time percentiles.
 
 ## In a browser
 

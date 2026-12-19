@@ -1,0 +1,173 @@
+//! The on-screen stats: text in a built-in 5x7 bitmap font and bar
+//! graphs, all drawn as instanced quads read from one storage buffer.
+//! No font file and no texture: the glyph bits sit in a second storage
+//! buffer and the fragment shader tests them.
+
+const SHADER: str = "
+struct Screen { size: vec2f, pad: vec2f };
+// rect: x, y, w, h in pixels from the top left; col: rgb, then the
+// glyph (ASCII 32-95), or -1 for a solid quad.
+struct Quad { rect: vec4f, col: vec4f };
+
+@group(0) @binding(0) var<uniform> screen: Screen;
+@group(0) @binding(1) var<storage, read> quads: array<Quad>;
+@group(0) @binding(2) var<storage, read> font: array<u32>;
+
+struct V {
+    @builtin(position) pos: vec4f,
+    @location(0) col: vec3f,
+    @location(1) cell: vec2f,
+    @location(2) @interpolate(flat) glyph: i32,
+};
+
+@vertex fn vs(@builtin(vertex_index) i: u32, @builtin(instance_index) n: u32) -> V {
+    var corners = array<vec2f, 6>(vec2f(0.0, 0.0), vec2f(1.0, 0.0), vec2f(0.0, 1.0),
+                                  vec2f(1.0, 0.0), vec2f(1.0, 1.0), vec2f(0.0, 1.0));
+    let q = quads[n];
+    let c = corners[i];
+    let p = q.rect.xy + c * q.rect.zw;
+    var o: V;
+    o.pos = vec4f(p.x / screen.size.x * 2.0 - 1.0, 1.0 - p.y / screen.size.y * 2.0, 0.0, 1.0);
+    o.col = q.col.rgb;
+    o.cell = c * vec2f(6.0, 8.0);
+    o.glyph = i32(q.col.a);
+    return o;
+}
+
+@fragment fn fs(v: V) -> @location(0) vec4f {
+    if v.glyph >= 0 {
+        let x = u32(v.cell.x);
+        let y = u32(v.cell.y);
+        if x >= 5u || y >= 7u { discard; }
+        // Five column bytes per glyph, bit 0 the top row.
+        let b = u32(v.glyph) * 5u + x;
+        let column = (font[b / 4u] >> ((b % 4u) * 8u)) & 0xffu;
+        if ((column >> y) & 1u) == 0u { discard; }
+    }
+    return vec4f(v.col, 1.0);
+}
+";
+
+/// ASCII 32 (space) to 95 (`_`), five columns each, bit 0 the top row.
+const FONT: [u8; 320] = [
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x5f, 0x00, 0x00, // space !
+    0x00, 0x07, 0x00, 0x07, 0x00, 0x14, 0x7f, 0x14, 0x7f, 0x14, // " #
+    0x24, 0x2a, 0x7f, 0x2a, 0x12, 0x23, 0x13, 0x08, 0x64, 0x62, // $ %
+    0x36, 0x49, 0x55, 0x22, 0x50, 0x00, 0x05, 0x03, 0x00, 0x00, // & '
+    0x00, 0x1c, 0x22, 0x41, 0x00, 0x00, 0x41, 0x22, 0x1c, 0x00, // ( )
+    0x08, 0x2a, 0x1c, 0x2a, 0x08, 0x08, 0x08, 0x3e, 0x08, 0x08, // * +
+    0x00, 0x50, 0x30, 0x00, 0x00, 0x08, 0x08, 0x08, 0x08, 0x08, // , -
+    0x00, 0x60, 0x60, 0x00, 0x00, 0x20, 0x10, 0x08, 0x04, 0x02, // . /
+    0x3e, 0x51, 0x49, 0x45, 0x3e, 0x00, 0x42, 0x7f, 0x40, 0x00, // 0 1
+    0x42, 0x61, 0x51, 0x49, 0x46, 0x21, 0x41, 0x45, 0x4b, 0x31, // 2 3
+    0x18, 0x14, 0x12, 0x7f, 0x10, 0x27, 0x45, 0x45, 0x45, 0x39, // 4 5
+    0x3c, 0x4a, 0x49, 0x49, 0x30, 0x01, 0x71, 0x09, 0x05, 0x03, // 6 7
+    0x36, 0x49, 0x49, 0x49, 0x36, 0x06, 0x49, 0x49, 0x29, 0x1e, // 8 9
+    0x00, 0x36, 0x36, 0x00, 0x00, 0x00, 0x56, 0x36, 0x00, 0x00, // : ;
+    0x08, 0x14, 0x22, 0x41, 0x00, 0x14, 0x14, 0x14, 0x14, 0x14, // < =
+    0x00, 0x41, 0x22, 0x14, 0x08, 0x02, 0x01, 0x51, 0x09, 0x06, // > ?
+    0x32, 0x49, 0x79, 0x41, 0x3e, 0x7e, 0x11, 0x11, 0x11, 0x7e, // @ A
+    0x7f, 0x49, 0x49, 0x49, 0x36, 0x3e, 0x41, 0x41, 0x41, 0x22, // B C
+    0x7f, 0x41, 0x41, 0x22, 0x1c, 0x7f, 0x49, 0x49, 0x49, 0x41, // D E
+    0x7f, 0x09, 0x09, 0x01, 0x01, 0x3e, 0x41, 0x41, 0x51, 0x32, // F G
+    0x7f, 0x08, 0x08, 0x08, 0x7f, 0x00, 0x41, 0x7f, 0x41, 0x00, // H I
+    0x20, 0x40, 0x41, 0x3f, 0x01, 0x7f, 0x08, 0x14, 0x22, 0x41, // J K
+    0x7f, 0x40, 0x40, 0x40, 0x40, 0x7f, 0x02, 0x04, 0x02, 0x7f, // L M
+    0x7f, 0x04, 0x08, 0x10, 0x7f, 0x3e, 0x41, 0x41, 0x41, 0x3e, // N O
+    0x7f, 0x09, 0x09, 0x09, 0x06, 0x3e, 0x41, 0x51, 0x21, 0x5e, // P Q
+    0x7f, 0x09, 0x19, 0x29, 0x46, 0x46, 0x49, 0x49, 0x49, 0x31, // R S
+    0x01, 0x01, 0x7f, 0x01, 0x01, 0x3f, 0x40, 0x40, 0x40, 0x3f, // T U
+    0x1f, 0x20, 0x40, 0x20, 0x1f, 0x7f, 0x20, 0x18, 0x20, 0x7f, // V W
+    0x63, 0x14, 0x08, 0x14, 0x63, 0x03, 0x04, 0x78, 0x04, 0x03, // X Y
+    0x61, 0x51, 0x49, 0x45, 0x43, 0x00, 0x7f, 0x41, 0x41, 0x00, // Z [
+    0x02, 0x04, 0x08, 0x10, 0x20, 0x00, 0x41, 0x41, 0x7f, 0x00, // \ ]
+    0x04, 0x02, 0x01, 0x02, 0x04, 0x40, 0x40, 0x40, 0x40, 0x40, // ^ _
+];
+
+const MAX_QUADS: u64 = 2048;
+const QUAD_FLOATS: usize = 8;
+
+pub struct Overlay {
+    pipeline: webgpu::RenderPipeline;
+    group: webgpu::BindGroup;
+    screen: webgpu::Buffer;
+    quads: webgpu::Buffer;
+    font: webgpu::Buffer;
+    data: List<f32>;
+    /// Pixels per font pixel.
+    pub scale: f64 = 2.0;
+}
+
+impl Overlay {
+    pub fn new(ref device: webgpu::Device, ref queue: webgpu::Queue, format: webgpu::TextureFormat) -> Overlay {
+        let shader = device.create_shader_module("overlay", SHADER);
+        let pipeline = device.create_render_pipeline("overlay", ref shader, "vs", "fs", format);
+        let screen = device.create_buffer("overlay screen", 16, webgpu::BUFFER_UNIFORM | webgpu::BUFFER_COPY_DST);
+        let quads = device.create_buffer("overlay quads", MAX_QUADS * QUAD_FLOATS as u64 * 4, webgpu::BUFFER_STORAGE | webgpu::BUFFER_COPY_DST);
+        let font = device.create_buffer("overlay font", 320, webgpu::BUFFER_STORAGE | webgpu::BUFFER_COPY_DST);
+        let words: List<u32> = List::with_capacity(80);
+        for w in 0..80usize {
+            let v = 0u32;
+            for k in 0..4usize { v |= (FONT[w * 4 + k] as u32) << (k as u32 * 8); }
+            words.push(v);
+        }
+        queue.write_buffer(ref font, 0, words);
+        let layout = pipeline.bind_group_layout(0);
+        let group = device.create_bind_group(ref layout, [screen.raw(), quads.raw(), font.raw()]);
+        Overlay { pipeline, group, screen, quads, font, data: List::with_capacity(MAX_QUADS as usize * QUAD_FLOATS) }
+    }
+
+    /// Start a new set of quads.
+    pub fn clear(self) { self.data.clear(); }
+
+    /// A solid rectangle, in pixels from the top left.
+    pub fn rect(self, x: f64, y: f64, w: f64, h: f64, r: f64, g: f64, b: f64) {
+        self.quad(x, y, w, h, r, g, b, -1.0);
+    }
+
+    /// `s` from (`x`, `y`), one glyph cell (6 x 8 font pixels) a byte;
+    /// lowercase is drawn as uppercase, other bytes as `?`. Returns the
+    /// x after the text.
+    pub fn text(self, x: f64, y: f64, s: str, r: f64, g: f64, b: f64) -> f64 {
+        let cw = 6.0 * self.scale;
+        let ch = 8.0 * self.scale;
+        let at = x;
+        for c in s.bytes() {
+            let k = if c >= 97u8 && c <= 122u8 { c - 32u8 } else { c };
+            let glyph = if k >= 32u8 && k <= 95u8 { (k - 32u8) as f64 } else { 31.0 };
+            if k != 32u8 { self.quad(at, y, cw, ch, r, g, b, glyph); }
+            at += cw;
+        }
+        at
+    }
+
+    /// Height of a text line, in pixels.
+    pub fn line(self) -> f64 { 10.0 * self.scale }
+
+    fn quad(self, x: f64, y: f64, w: f64, h: f64, r: f64, g: f64, b: f64, glyph: f64) {
+        if self.data.len() >= MAX_QUADS as usize * QUAD_FLOATS { return; }
+        self.data.push(x as f32);
+        self.data.push(y as f32);
+        self.data.push(w as f32);
+        self.data.push(h as f32);
+        self.data.push(r as f32);
+        self.data.push(g as f32);
+        self.data.push(b as f32);
+        self.data.push(glyph as f32);
+    }
+
+    /// Upload the quads for a `width` x `height` pixel target.
+    pub fn upload(self, ref queue: webgpu::Queue, width: f64, height: f64) {
+        queue.write_buffer(ref self.screen, 0, [width as f32, height as f32, 0.0f32, 0.0f32]);
+        if !self.data.is_empty() { queue.write_buffer(ref self.quads, 0, self.data); }
+    }
+
+    /// Draw what was uploaded.
+    pub fn draw(self, ref pass: webgpu::RenderPass) {
+        let n = (self.data.len() / QUAD_FLOATS) as u32;
+        if n == 0 { return; }
+        pass.set_pipeline(ref self.pipeline);
+        pass.set_bind_group(0, ref self.group);
+        pass.draw(6, n, 0, 0);
+    }
+}

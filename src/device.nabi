@@ -11,6 +11,7 @@ use bare::ptr::{CPtr, addr_of};
 pub const BUFFER_VERTEX: u64 = sys::WGPUBufferUsage_Vertex;
 pub const BUFFER_INDEX: u64 = sys::WGPUBufferUsage_Index;
 pub const BUFFER_UNIFORM: u64 = sys::WGPUBufferUsage_Uniform;
+pub const BUFFER_STORAGE: u64 = sys::WGPUBufferUsage_Storage;
 pub const BUFFER_COPY_DST: u64 = sys::WGPUBufferUsage_CopyDst;
 
 /// A logical GPU: makes every resource.
